@@ -8,7 +8,8 @@
     "test": "node tests/run.mjs",
     "sim": "node tools/sim.mjs",
     "descent": "node tools/run.mjs",
-    "test:balance": "node tests/balance.mjs"
+    "test:balance": "node tests/balance.mjs",
+    "refs:update": "UPDATE=1 node tests/sounds.mjs && UPDATE=1 node tests/screens.mjs"
   },
   "devDependencies": {
     "playwright": "^1.47.0"
