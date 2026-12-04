@@ -1,7 +1,7 @@
 (function(){
 const N = 8, T = 16;
 const A = window.DCA || { track(){}, attempt(){}, setScreen(){}, setBoard(){}, isOn:()=>false, canConfigure:()=>false, setOptOut(){} };
-const {TOOL_WEAR,POTION_MOVES,WORKSHOP,BELT_MAX,FOSSIL_BONE,specialHaul,stepStreak,rng,hashStr,ORES,VAL,SPECIAL_RATE,SPECIAL_MIX,DROPS,tierOf,ZONES,BOARD_COUNT,RECIPES,STASH_KEYS,GEM_KEYS,lineName,STAR_ORES,SCORE,placePoints,starsFromScore,starBonus,modifierFor,toolCost,TOOLS,toolNeeded,WEAR,PRISM_MEND,STASH_MEND,DUR_MAX,DUR_AFTER_BREAK,Z_START,CORE_IDX,CRUST_Z,MAGMA_Z,zoneOfIdx,jOfIdx,idxOf}=DeepcoreData;
+const {POTION_MOVES,WORKSHOP,BELT_MAX,FOSSIL_BONE,specialHaul,stepStreak,rng,hashStr,ORES,VAL,SPECIAL_RATE,SPECIAL_MIX,DROPS,tierOf,ZONES,BOARD_COUNT,RECIPES,STASH_KEYS,GEM_KEYS,lineName,STAR_ORES,SCORE,placePoints,starsFromScore,starBonus,modifierFor,toolCost,TOOLS,toolNeeded,Z_START,CORE_IDX,zoneOfIdx,jOfIdx,idxOf}=DeepcoreData;
 const M=DeepcoreMaps, Meta=DeepcoreMeta;
 const {SHAPES,SHAPE_STRS,SHAPE_BY_KEY,applyMove,countHoles,hasLockedHole,healthy,solveCount,pocketInfo,getBit,bitOf,chooseSet,chooseNext,chooseTray,BIG_IDS,pickWeighted,rankMoves,rampD,wildOf,orePiece,RAMP}=DeepcoreCore;
 const FONT_D = '"Jersey 10", "Courier New", monospace';
@@ -322,14 +322,14 @@ function fitDock(){ let refund=false; const src=Array.isArray(specials)?specials
   extra.forEach(m=>{ const i=arr.findIndex((v,k)=>!v&&k<cap); if(i>=0) arr[i]=m; else { const rc=RECIPES.find(r=>r.m===m); Object.entries(rc.cost).forEach(([k,v])=>bank[k]=(bank[k]||0)+v); refund=true; } });
   specials=arr; if(refund) saveProfile(); return refund; }
 let reached=false, reachScore=0, clearBonus=0, decided=true, hintInfo=null, sheetMode='';
-let practice=false, bank={}, hand={}, luck=0, luckLive=false, prot=0, protLive=false, moves=0, fragments=0, boardT0=0, lastAct=0;
+let bank={}, hand={}, luck=0, luckLive=false, prot=0, protLive=false, moves=0, fragments=0, boardT0=0, lastAct=0;
 
 // ---------- the descent: one run from the Forest to the Ancient Core, kept from day to day ----------
 // Days are Pacific-time days (the daily twist follows them). Clear at least one board a day to keep
 // your progress; miss a whole day and you drop back to the start of the layer you're in, or to its camp (its first board).
 const PACIFIC=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles',year:'numeric',month:'2-digit',day:'2-digit'});
 function todayKey(){ return PACIFIC.format(new Date()); }
-const freshRun=day=>({v:2, seed:day+'#'+Math.floor(Math.random()*1e9).toString(36), started:day, day, lastClear:'', days:0, done:[], scores:{}, stars:{}, attempts:{}, fails:{}, tool:0, dur:DUR_MAX, camp:0, notice:null, mined:{}});
+const freshRun=day=>({v:2, seed:day+'#'+Math.floor(Math.random()*1e9).toString(36), started:day, day, lastClear:'', days:0, done:[], scores:{}, stars:{}, attempts:{}, fails:{}, tool:0, camp:0, notice:null, mined:{}});
 let dayState=freshRun(todayKey());
 const _bd={}; let curDiff=null;   // the difficulty of the board in play (v2.6.0)
 function boardDef(idx){
@@ -470,7 +470,6 @@ function buildGoals(){
   $('goalsBar').innerHTML='<div id="scoreBox" aria-label="Board points"><b id="pscore">0</b><span id="pgoal"></span><span id="streakChip" hidden></span></div><div id="nextBox" aria-label="Next piece"><span>NEXT</span><div><canvas></canvas></div></div><div id="starChip" role="img" aria-label="Stars"><i>★</i><i>★</i><i>★</i></div>';
   updateBar();
 }
-function updateGoals(){}
 const starAt=()=>levelDef(level).starAt;
 // v2.0.4: stars come from the board's points (starsFromScore against its star lines); since v2.1.0 the stars are the progress meter
 const yieldNow=()=>score;
@@ -508,11 +507,10 @@ function updateStarMeter(chip,y,at){
   meterLit=k;
   const txt=`${y.toLocaleString()} points. ${at[0].toLocaleString()} earns one star, ${at[1].toLocaleString()} two, ${at[2].toLocaleString()} three.`; chip.setAttribute('aria-label',`${k} of 3 stars. ${txt}`); chip.title=txt;
 }
-function updateComboMeter(){}   // the multiplier is shown with the points when lines clear, not as a permanent badge
 function updateHUD(){   // two lines so long layer names fit beside the buttons: "Limestone Caves" over "Board #2"
   const zn=$('zoneName'), d=level?levelDef(level):null; zn.innerHTML=''; zn.setAttribute('aria-label',d?d.name:'');
   if(d){ const a=document.createElement('span'), b=document.createElement('b'); a.textContent=d.core?'':d.zoneName.replace(/^The /,''); b.textContent=d.core?d.name:`Board #${d.j+1}`; zn.append(a,b); }
-  updateDur(); }   // the board header stays calm: details live in the pause sheet
+}   // the board header stays calm: details live in the pause sheet
 function tickScore(){ updateHintBtn();   // v2.1.1: every frame, so Hint wakes up as soon as a splash or banner ends
   if(shown<score){ shown+=Math.max(1,Math.ceil((score-shown)/8)); if(shown>score) shown=score; } else if(shown>score) shown=score; updateBar(); }
 
@@ -1010,7 +1008,7 @@ document.addEventListener('pointerdown',requestSkip,true);
 const showSkip=()=>{ if(!skipFlag) $('skipHint').hidden=false; };
 function startBoard(idx){
   tut.active=!life.tutorialDone&&idx===0; tut.stage=0; tut.placed=0; $('tutor').hidden=true;
-  practice=false; reached=false; reachScore=0; clearBonus=0; decided=true; clearHint(); closeSheet();   // replays give ore again: the stash is kept for the whole descent
+  reached=false; reachScore=0; clearBonus=0; decided=true; clearHint(); closeSheet();   // replays give ore again: the stash is kept for the whole descent
   life.zones[boardDef(idx).zone]=true;
   const att=dayState.attempts=dayState.attempts||{}; att[idx]=(att[idx]||0)+1; saveDay();
   curDiff=settings.diff||'casual'; undo=null; hand={}; dealt={}; meterLit=0; dealtN=0; nextPiece=null; dodgeUsed=false; hintsUsed=0; caveSettled=true; level=idx+1; score=0; shown=0; collected={}; shownCol={}; since={}; bigNext=0; grid=emptyGrid(); pieces=null; combo=0; streakDim=false; sinceClear=0; updateStreak(0); over=false; moves=0; busy=false;
@@ -1018,7 +1016,7 @@ function startBoard(idx){
   updateStash(); $('over').hidden=true; buildGoals(); updateHUD(); dealSet(); drawTray(); showBanner(); saveBoard();
   if(tut.active) setTimeout(()=>{ if(tut.active&&screen==='game') tutorStart(); },2300);
   boardT0=lastAct=performance.now(); A.setBoard(boardLabel(idx));
-  const d=levelDef(level); A.track('board_start',{idx,label:boardLabel(idx),zone:d.zoneName,tier:tierOf(d.d),target:d.target,practice,mod:(modifierFor(dayState.day)||{}).id||null,   /* v2.9.1 hotfix: most days have no boost since 2.9.0 */attempt:att[idx],starter_blocks:d.pre});
+  const d=levelDef(level); A.track('board_start',{idx,label:boardLabel(idx),zone:d.zoneName,tier:tierOf(d.d),target:d.target,mod:(modifierFor(dayState.day)||{}).id||null,   /* v2.9.1 hotfix: most days have no boost since 2.9.0 */attempt:att[idx],starter_blocks:d.pre});
 }
 
 function linesNow(){ const rows=[],cols=[]; for(let i=0;i<N;i++){ if(grid[i].every(Boolean)) rows.push(i); if(grid.every(row=>row[i])) cols.push(i);} return {rows,cols}; }
@@ -1037,12 +1035,8 @@ function mineCell(r,c,ctx){
   const m=grid[r][c]; if(!m) return; const M=MATS[m]; { const lm=m==='grass'?'dirt':m; life.mined[lm]=(life.mined[lm]||0)+1; }
   burst(r,c,m,7); flashes.push({r,c,life:1});
   dayState.mined[m]=(dayState.mined[m]||0)+1;   // mining gives no points (v2.0.4): points come from play
-  // Galaxy Alloy wears in the deepest rock and prism ore mends it (Magmastone alone never wears it below 10%)
-  if(toolBreakable()){ const z=zoneOfIdx(level-1);
-    if(m==='prismore') dayState.dur=z===CRUST_Z?Math.min(DUR_MAX,dayState.dur+PRISM_MEND):DUR_MAX;
-    else if(WEAR[m]) dayState.dur=z===CRUST_Z?dayState.dur-WEAR[m]:Math.max(Math.min(dayState.dur,10),dayState.dur-WEAR[m]); }
   if(M.drop&&!ctx.noLoot){
-    const item=(M.kind==='ore'||M.kind==='gem'||M.drop==='wood')&&!practice, res=M.drop;
+    const item=(M.kind==='ore'||M.kind==='gem'||M.drop==='wood'), res=M.drop;
     credit(ctx,res,1,true);
     if(item){
       hand[res]=(hand[res]||0)+1;
@@ -1056,14 +1050,14 @@ function mineCell(r,c,ctx){
   }
   grid[r][c]=null;
 }
-function flushCtx(ctx){ updateGoals(ctx.instant); updateStash(ctx.stash);
+function flushCtx(ctx){ updateStash(ctx.stash);
   if(ctx.gems) SND.gem(); }
 // a non-blast special caught in a clear: work out its reward now, celebrate after
 function specialHit(m,r,c,ctx){
   life.seen[m]=true;
   const M=MATS[m], goals=levelDef(level).goals, sp={m,r,c,title:M.name,sub:'',pts:0};
-  if(m==='treasure'||m==='fossil'){ const h=specialHaul(m,levelDef(level).zone); credit(ctx,h.k,h.n); if(!practice) hand[h.k]=(hand[h.k]||0)+h.n;
-    sp.res=practice?null:h.k; sp.n=h.n; sp.pts=0; sp.sub=`+${h.n} ${DROPS[h.k][0]}`; }   // random specials: resources, no points
+  if(m==='treasure'||m==='fossil'){ const h=specialHaul(m,levelDef(level).zone); credit(ctx,h.k,h.n); hand[h.k]=(hand[h.k]||0)+h.n;
+    sp.res=h.k; sp.n=h.n; sp.pts=0; sp.sub=`+${h.n} ${DROPS[h.k][0]}`; }   // random specials: resources, no points
   if(m==='sledgehammer'){ sp.pts=SCORE.special.sledgehammer; sp.sub=`Board shaken up · +${sp.pts}`; }
   score+=sp.pts; burst(r,c,m,18); grid[r][c]=null;
   return sp;
@@ -1186,12 +1180,11 @@ async function place(i,r0,c0){
   } else {   // v2.8.0: a placement that clears nothing dims a streak of 2+ once (the grace); a second one in a row ends it
     sinceClear++; const had=combo; ({st:combo,dim:streakDim}=stepStreak(combo,streakDim,0));
     if(had>=2&&!combo) SND.lost(); else if(streakDim) SND.dim(); updateStreak(combo,false); }
-  busy=false; $('skipHint').hidden=true; skipFlag=false; updateDur();
-  if(toolBreakable()&&dayState.dur<=0&&zoneOfIdx(level-1)===CRUST_Z){ toolBreak(); return; }
+  busy=false; $('skipHint').hidden=true; skipFlag=false;
   // the rolling tray: the emptied slot takes the next piece and a new next piece is dealt; the third star ends the board (F-14)
   pieces[i]=nextPiece; nextPiece=dealOne(); if(pieces[i]) dropIn(i);
   if(starAt().length&&starsNow()>=3){ tickPotions(); drawTray(); updateHUD(); tutorAfterPlace(n); reachTarget(); return; }
-  updateHUD(); drawTray(); updateComboMeter(); clearHint(); updateHintBtn(); tutorAfterPlace(n);
+  updateHUD(); drawTray(); clearHint(); updateHintBtn(); tutorAfterPlace(n);
   if(pieces.every(q=>!q||!canPlaceAnywhere(q))){ gameOver(); saveBoard(); saveProfile(); return; }   // a protected cave-in is undone before the potion ticks
   tickPotions(); saveBoard(); saveProfile();
 }
@@ -1304,7 +1297,7 @@ function bankBoard(){
   recordClear(stars,pts);
   A.track('board_complete',{stars,star_bonus:sb,haul:Object.values(haul).reduce((a,b)=>a+b,0),yield:yieldNow(),idx,label:boardLabel(idx),score,target:dd.target,moves,duration_ms:Math.round(performance.now()-boardT0),attempt:(dayState.attempts||{})[idx]||1});
   saveDay(); saveProfile(); clearBoardSave();
-  shownCol={...collected}; updateGoals();
+  shownCol={...collected}; 
   setTimeout(()=>{ busy=false; pieces=null; const camp=campReached; campReached=0; showMap({justDone:idx, camp}); },REDUCE?100:300);
 }
 const completeBoard=bankBoard;
@@ -1345,24 +1338,12 @@ function luckyDodge(){
   updateStash(Object.keys(pay)); saveBoard(); saveProfile(); life.seen.dodge=true;
 }
 const RESCUE=()=>RECIPES.find(r=>r.m==='rescue');
-// The Crust wore the Galaxy Alloy tools through: the haul spills, and the descent drops back to the start of Magmastone
-let toolBroke=false;
-function toolBreak(){
-  busy=true; over=true; const lost=loseHand();
-  dayState.done=dayState.done.filter(i=>i<Z_START[MAGMA_Z]); dayState.camp=0; dayState.dur=DUR_AFTER_BREAK; saveDay(); clearBoardSave(); pieces=null;
-  A.track('tools_broke',{idx:level-1,label:boardLabel(level-1),score,hand_lost:lost});
-  shake(true); [220,180,140,110].forEach((f,j)=>blip(f,.2,'sawtooth',.06,j*.12));
-  const d=playSplash('Tools shattered','Back to the start of Magmastone','blast');
-  setTimeout(()=>{ busy=false; over=false; showMap({broke:true}); },Math.max(1600,d));
-}
-function updateDur(){ const c=$('durChip'); if(!c) return; const z=level?zoneOfIdx(level-1):0, show=toolBreakable()&&z>=MAGMA_Z&&screen==='game';
-  c.hidden=!show; if(!show) return; c.textContent=`TOOLS ${Math.max(0,Math.round(dayState.dur))}%`; c.classList.toggle('low',dayState.dur<25); }
 // a cave-in while protected: free (the potion paid its points when drunk), and the protection carries on.
 // Nothing saves you after a cave-in has happened (v2.2.0): the cave-in screen offers only Retry and Map.
 function useRescue(mode){
   A.track('rescue_used',{idx:level-1,score,moves,mode}); life.seen.rescue=true;
   if(undo){ ({grid,pieces,score,combo,sinceClear,collected,hand,since,bigNext,moves,dealt}=JSON.parse(JSON.stringify(undo))); streakDim=!!undo.streakDim; updateStreak(combo,false); nextPiece=undo.nextPiece||null; dealtN=undo.dealtN??dealtN; hand=hand||{}; shownCol={...collected}; }
-  shown=score; undo=null; over=false; caveSettled=true; $('over').hidden=true; updateComboMeter();
+  shown=score; undo=null; over=false; caveSettled=true; $('over').hidden=true; 
   dealSet();   // fresh pieces replace the tray and the next piece
   buildGoals(); updateHUD(); updateStash(); renderDock(); drawTray();
   busy=true; const d=mode==='dodge'?playSaved('Lucky Dodge · half your haul for a second chance'):playSaved('Last move undone · fresh pieces'); setTimeout(()=>{ busy=false; },d);
@@ -1408,7 +1389,7 @@ function showOver(){
 }
 $('dodge').onclick=()=>luckyDodge();
 $('retry').onclick=()=>{ settleCaveIn(); A.attempt('retry_board',level-1,{score},120000); startBoard(level-1); };
-$('again').onclick=()=>{ settleCaveIn(); clearBoardSave(); pieces=null; if(toolBroke){ toolBroke=false; showMap({broke:true}); return; } const camp=campReached; campReached=0; showMap(camp?{camp}:{}); };
+$('again').onclick=()=>{ settleCaveIn(); clearBoardSave(); pieces=null; const camp=campReached; campReached=0; showMap(camp?{camp}:{}); };
 // ---------- Hammer: shake the remaining blocks into a fresh, gap-free arrangement ----------
 let scrAnim=null;
 function shakeLayout(count){
@@ -1491,14 +1472,13 @@ const canMake=()=>RECIPES.some(r=>(r.kind==='equip'||wk().table)&&beltFree()>=0&
 function updateAnvilGlow(){ const b=$('mapCraft'); if(b) b.classList.toggle('afford',canMake()); }
 // v2.6.1: counts show the real number (the old 99+ cap hid every change after an hour of play); four digits fit the strip at 375pt,
 // and a stash that big would be a balance problem anyway (the simulated typical player ends a run with at most ~220 of anything)
-const cap99=n=>String(n);
 // every list of resources uses the stash strip's order (STASH_KEYS): wood, bone, coal, copper, iron, gold, meteorite, prism ore, ruby, emerald, diamond
 const stashOrder=(a,b)=>STASH_KEYS.indexOf(a)-STASH_KEYS.indexOf(b);
 const sortedEntries=o=>Object.entries(o).sort((x,y)=>stashOrder(x[0],y[0]));
 function updateStash(bumped=[]){
   // only what matters right now: anything you hold, plus what this board can give you
   const dd=screen==='game'&&level?levelDef(level):null, here=new Set(dd?[...(dd.ores||[]),...Object.keys(dd.gems||{}),...(dd.base&&dd.base.log?['wood']:[])]:STASH_KEYS);
-  document.querySelectorAll('.si').forEach(el=>{ const k=el.dataset.k, v=bank[k]||0, h=hand[k]||0; el.querySelector('.n').textContent=cap99(v); el.querySelector('.pl').textContent=h?'+'+cap99(h):''; el.title=`${DROPS[k][0]}: ${v.toLocaleString()}${h?` (+${h} this board)`:''}`; el.classList.toggle('zero',!v&&!h); el.hidden=!v&&!h&&!here.has(k);
+  document.querySelectorAll('.si').forEach(el=>{ const k=el.dataset.k, v=bank[k]||0, h=hand[k]||0; el.querySelector('.n').textContent=String(v); el.querySelector('.pl').textContent=h?'+'+String(h):''; el.title=`${DROPS[k][0]}: ${v.toLocaleString()}${h?` (+${h} this board)`:''}`; el.classList.toggle('zero',!v&&!h); el.hidden=!v&&!h&&!here.has(k);
     if(bumped.includes(k)){ el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); } });
   { const dv=document.querySelector('#stashItems .sdiv'); if(dv) dv.hidden=![...document.querySelectorAll('.si')].some(e=>!e.hidden&&GEM_KEYS.includes(e.dataset.k)); }
   updateAnvilGlow(); updateHintBtn();
@@ -1561,7 +1541,7 @@ async function tryMake(verb,name,cost,doIt,needsBelt){
 }
 function renderCraftStash(){ const box=$('craftStash'); if(!box) return; box.innerHTML=''; const have=STASH_KEYS.filter(k=>(bank[k]||0)>0);
   if(!have.length){ box.innerHTML='<span class="none">Your stash is empty: mine some ore first.</span>'; return; }
-  have.forEach(k=>{ const sp=document.createElement('span'); sp.title=`${DROPS[k][0]}: ${(bank[k]||0).toLocaleString()}`; sp.dataset.k=k; sp.append(iconOf(ITEM[k]),document.createTextNode(cap99(bank[k]))); box.append(sp); }); }
+  have.forEach(k=>{ const sp=document.createElement('span'); sp.title=`${DROPS[k][0]}: ${(bank[k]||0).toLocaleString()}`; sp.dataset.k=k; sp.append(iconOf(ITEM[k]),document.createTextNode(String(bank[k]))); box.append(sp); }); }
 function renderCraft(){
   closeBeltPop(); beltSlots($('craftBeltSlots'),'craft'); renderCraftStash();
   const body=$('craftBody'), top=body.scrollTop; body.innerHTML=''; const t=tool();
@@ -1632,11 +1612,10 @@ function refreshCraft(){ if(!$('craftPanel').hidden) renderCraft(); }
 function spent(what,cost){ toast(`${what}: −${sortedEntries(cost).map(([k,v])=>`${v} ${DROPS[k][0].toLowerCase()}`).join(', −')}`,2600);
   Object.keys(cost).forEach(k=>{ const e=document.querySelector(`#craftStash [data-k="${k}"]`); if(e){ e.classList.remove('bump'); void e.offsetWidth; e.classList.add('bump'); } }); }
 const tool=()=>dayState.tool||0;
-const toolBreakable=()=>TOOL_WEAR&&tool()>=TOOLS.length-1;   // wear is off until backlog F-9 (see TOOL_WEAR)
 const tcost=tier=>toolCost(tier,MOD());
 function forgeTool(tier,moment){
   if(tier!==tool()+1) return; const cost=tcost(tier); if(!canAfford({cost})) return;
-  Object.entries(cost).forEach(([k,v])=>bank[k]-=v); dayState.tool=tier; if(tier===TOOLS.length-1) dayState.dur=DUR_MAX;
+  Object.entries(cost).forEach(([k,v])=>bank[k]-=v); dayState.tool=tier;
   life.seen['tool_'+TOOLS[tier].id]=true; saveDay(); saveProfile(); updateStash(Object.keys(cost));
   A.track('tool_forged',{tier,tool:TOOLS[tier].id,day:dayState.days});
   refreshCraft(); if(screen==='map') buildMap();
@@ -1656,11 +1635,6 @@ function forgeMoment(tier){
   A.track('forge_moment',{tier});
 }
 $('fmGo').onclick=()=>{ $('forgeMoment').hidden=true; showMap({}); };
-function mendTools(){
-  if(!toolBreakable()) return; let used=0; while(dayState.dur<DUR_MAX&&(bank.prismore||0)>0){ bank.prismore--; used++; dayState.dur=Math.min(DUR_MAX,dayState.dur+STASH_MEND); }
-  if(!used) return; saveDay(); saveProfile(); updateStash(['prismore']); A.track('tools_mended',{used,dur:Math.round(dayState.dur)});
-  [659,880,1175].forEach((f,j)=>blip(f,.12,'triangle',.06,j*.07)); refreshCraft(); updateDur();
-}
 function openCraft(focus){ if(busy&&screen==='game') return; beltSel=-1; $('nodeCard').hidden=true; closeZonePop(); $('craftPanel').hidden=false; renderCraft(); A.track('craft_open',{screen});
   if(focus){ const r=focus==='tool'?document.querySelector('#craftBody .tt.next'):document.querySelector(`#craftBody [data-id="${focus}"]`); if(r){ r.scrollIntoView({block:'nearest'}); r.classList.remove('flash'); void r.offsetWidth; r.classList.add('flash'); } }
   tipOnce('craft',()=>toast('Tap anything to make it. What you make goes on your belt, and your belt is all you carry into a board.',5200)); }
@@ -1801,8 +1775,7 @@ async function useSpecial(m,r,c){
   } else if(m==='sledgehammer'){
     score+=SCORE.special.sledgehammer; doShake(); showSkip(); await skippable(playSplash('Sledgehammer',`+${SCORE.special.sledgehammer}`,'sledgehammer')); await skippable(REDUCE?300:700);
   }
-  busy=false; $('skipHint').hidden=true; skipFlag=false; updateDur();
-  if(toolBreakable()&&dayState.dur<=0&&zoneOfIdx(level-1)===CRUST_Z){ toolBreak(); return; }
+  busy=false; $('skipHint').hidden=true; skipFlag=false;
   updateHUD(); drawTray(); updateHintBtn();
   if(starAt().length&&starsNow()>=3){ reachTarget(); saveBoard(); saveProfile(); return; }
   if(pieces.every(q=>!q||!canPlaceAnywhere(q))) gameOver();
@@ -1866,7 +1839,7 @@ function checkDay(){
   }
   { const m=modifierFor(today); if(m) life.twists[m.id]=true; }   // v2.9.0: most days have no boost
 }
-function saveBoard(){ if(!pieces) return; lsSet(K_BOARD,{seed:dayState.seed,day:dayState.day,idx:level-1,practice,reached,reachScore,clearBonus,decided,grid,pieces,nextPiece,score,combo,streakDim,sinceClear,collected,hand,since,bigNext,moves,over,undo,dealt,dealtN,dodgeUsed,hintsUsed,diff:curDiff}); saveProfile(); }
+function saveBoard(){ if(!pieces) return; lsSet(K_BOARD,{seed:dayState.seed,day:dayState.day,idx:level-1,reached,reachScore,clearBonus,decided,grid,pieces,nextPiece,score,combo,streakDim,sinceClear,collected,hand,since,bigNext,moves,over,undo,dealt,dealtN,dodgeUsed,hintsUsed,diff:curDiff}); saveProfile(); }
 function clearBoardSave(){ lsDel(K_BOARD); }
 // a saved board is only trusted if it has the right shape; anything else (an old format, a damaged save) is discarded
 function validBoard(b){
@@ -1878,10 +1851,10 @@ const okMat=m=>MATS[m]?m:(m==='cinnabar'?'ruby':m==='jackhammer'?'sledgehammer':
 function restoreBoard(b){
   curDiff=b.diff||'casual'; level=b.idx+1; ({grid,pieces,score,combo,sinceClear,collected}=b); streakDim=!!b.streakDim; updateStreak(combo,false);
   grid=grid.map(row=>row.map(m=>m&&okMat(m))); pieces=pieces.map(p=>p&&{...p,mats:p.mats.map(okMat)});
-  hand=b.hand||{}; practice=!!b.practice; reached=!!b.reached; reachScore=b.reachScore||0; clearBonus=b.clearBonus||0; decided=b.decided!==false; clearHint(); since=b.since||{}; bigNext=+b.bigNext||0; moves=b.moves||0; over=!!b.over; undo=b.undo||null; dealt=b.dealt||{}; dealtN=b.dealtN||0; dodgeUsed=!!b.dodgeUsed; hintsUsed=+b.hintsUsed||0; caveSettled=true; nextPiece=b.nextPiece?{...b.nextPiece,mats:b.nextPiece.mats.map(okMat)}:null; if(!nextPiece&&!over&&!reached) nextPiece=dealOne();   // a pre-2.3.0 save gets its next piece now
+  hand=b.hand||{}; reached=!!b.reached; reachScore=b.reachScore||0; clearBonus=b.clearBonus||0; decided=b.decided!==false; clearHint(); since=b.since||{}; bigNext=+b.bigNext||0; moves=b.moves||0; over=!!b.over; undo=b.undo||null; dealt=b.dealt||{}; dealtN=b.dealtN||0; dodgeUsed=!!b.dodgeUsed; hintsUsed=+b.hintsUsed||0; caveSettled=true; nextPiece=b.nextPiece?{...b.nextPiece,mats:b.nextPiece.mats.map(okMat)}:null; if(!nextPiece&&!over&&!reached) nextPiece=dealOne();   // a pre-2.3.0 save gets its next piece now
   shownCol={...collected}; shown=score; busy=false;
   $('over').hidden=true; buildGoals(); updateHUD(); updateStash(); renderDock(); drawTray();
-  updateLuckUI(); renderDock(); updateComboMeter(); if(reached&&!decided){ busy=true; setTimeout(()=>{ if(reached&&!decided&&screen==='game') showResult(); },500); }
+  updateLuckUI(); renderDock(); if(reached&&!decided){ busy=true; setTimeout(()=>{ if(reached&&!decided&&screen==='game') showResult(); },500); }
   boardT0=lastAct=performance.now(); A.setBoard(boardLabel(b.idx)); A.track('board_resume',{idx:b.idx,label:boardLabel(b.idx),score,moves});
   if(over) showOver();
 }
@@ -2016,7 +1989,7 @@ async function doShare(){
   if(navigator.share){ try{ await navigator.share({text}); return; }catch(e){ if(e&&e.name==='AbortError') return; } }
   try{ await navigator.clipboard.writeText(text); toast('Copied to your clipboard'); }catch(e){ window.prompt('Copy your result:',text); }
 }
-$('shareBtn').onclick=doShare; $('dayEndShare').onclick=doShare;
+$('shareBtn').onclick=doShare;
 // ---- profile: rank, stats, records and the discovery log ----
 let profTab='Stats';
 function logIcon(e){
@@ -2143,9 +2116,8 @@ function showMap(opts){
   // iOS can leave a scroll area that was hidden unresponsive to taps until it is laid out again: rebuild its scrolling layer each time
   { const sc=$('mapScroll'); sc.style.overflowY='hidden'; void sc.offsetHeight;
     requestAnimationFrame(()=>{ sc.style.overflowY=''; void sc.offsetHeight; sc.scrollTop=Math.max(0,(fp?fp.y:6)*ts - sc.clientHeight/2); }); }
-  // one message at a time: the tools broke, a missed day, a camp reached, or a new layer's tools to forge
-  if(opts.broke) setTimeout(()=>mapNotice('broke'),500);
-  else if(dayState.notice) setTimeout(()=>{ const n=dayState.notice; dayState.notice=null; saveDay(); mapNotice('missed',n); },500);
+  // one message at a time: a missed day, a camp reached, or a new layer's tools to forge
+  if(dayState.notice) setTimeout(()=>{ const n=dayState.notice; dayState.notice=null; saveDay(); mapNotice('missed',n); },500);
   else if(opts.camp) setTimeout(()=>mapNotice('camp',{camp:opts.camp}),600);
   else if(tourPending()) setTimeout(mapTour,700);
   else setTimeout(mapTips,600);
@@ -2162,7 +2134,6 @@ function mapNotice(kind,n){
   if(kind==='missed') set('The cave settled',`You missed a day, so ${n.lost} board${n.lost===1?'':'s'} in ${ZONES[n.zone].name} caved back in${n.camp?' (back to your camp)':''}. Your tools and stash are safe. Clear a board every day to keep your depth.`,ITEM.wood);
   if(kind==='tip') set(n.title,n.text,n.icon);
   if(kind==='camp') set('Camp made',`You made camp at the top of ${ZONES[n.camp].name}. If you miss a day, you'll only drop back to here.`,ITEM.wood);
-  if(kind==='broke') set('Your tools shattered',`The Crust wore your Diamond tools down to nothing. You're back at the start of Magmastone with your tools patched to ${DUR_AFTER_BREAK}%. Mine prism ore to mend them, then try the Crust again.`,ITEM.tool_galaxy);
   SND.notice();
 }
 $('pOk').onclick=()=>{ $('prospector').hidden=true; };
@@ -2204,7 +2175,6 @@ function openCard(i){
     if(MOD()){ const tw=document.createElement('span'); tw.className='tgt twist'; tw.textContent=`Today: ${MOD().name}`; tw.title=MOD().desc; g.append(tw); }
     if(!open){ go.disabled=true; go.textContent='Locked'; note.textContent=`Mine board ${boardLabel(i-1)} first.`; }
     else { go.disabled=false; go.textContent=(sb&&sb.idx===i)?'Continue':done?'Mine again':'Mine this board';
-      if(toolBreakable()&&z===CRUST_Z&&!done) note.textContent=`Crust rock wears your tools hard. Tools at ${Math.round(dayState.dur)}%; ${bank.prismore||0} prism ore in your stash to mend them at the Forge.`;
       if(done){ const st=(dayState.stars||{})[i]||1; note.textContent=`Mined · ${(dayState.scores[i]||0).toLocaleString()} points · ${'★'.repeat(st)}${'☆'.repeat(3-st)} · replays give ore`; }
       if(sb&&sb.idx!==i) note.textContent=`Starting this board ends your run on ${boardLabel(sb.idx)}.`; }
   }
@@ -2572,7 +2542,7 @@ function migrate(){
     const fz=f>=n?OLD.length:zOf(f), share=fz<OLD.length?(f-OS[fz])/OLD[fz]:1, done=[];
     ZONES.forEach((z,i)=>{ const k=i<fz?z.boards:i===fz?Math.floor(share*z.boards):0; for(let j=0;j<k;j++) done.push(Z_START[i]+j); });
     const remap=o=>{ const out={}; Object.entries(o||{}).forEach(([k,v])=>{ const nk=conv(+k); out[nk]=Math.max(out[nk]||0,v); }); return out; };
-    d.done=done; d.stars=remap(d.stars); d.scores=remap(d.scores); d.attempts=remap(d.attempts); d.fails={}; d.camp=0; d.dur=DUR_MAX;
+    d.done=done; d.stars=remap(d.stars); d.scores=remap(d.scores); d.attempts=remap(d.attempts); d.fails={}; d.camp=0;
     d.campsMade=ZONES.map((z,i)=>i).filter(i=>i>0&&!ZONES[i].core&&done.includes(Z_START[i]));
     lsSet(K_DAY,d); } lsDel(K_BOARD); }
   // v6 (2.2.0, F-10): equipment and potion slots. Anyone holding a potion keeps potion-making: their run gets the brewing table.
@@ -2598,7 +2568,7 @@ if(['localhost','127.0.0.1','[::1]'].includes(location.hostname) && /[?&]debug\b
   fits:(p,r,c)=>fitsAt(p,r,c), setCell:(r,c,m)=>{grid[r][c]=m;}, setPieces:(ps)=>{pieces=ps; drawTray();},
   give:(b)=>{Object.assign(bank,b); updateStash();}, def:()=>levelDef(level), start:(i)=>{show('game'); startBoard(i);},
   sndKeys:()=>Object.keys(SND), snd:(k,a=3)=>{ SND[k](a); return true; }, blip:(...a)=>blip(...a), saveBoardNow:()=>saveBoard(),
-  setScore:(v)=>{score=v;}, bar:()=>{ shown=score; updateBar(); }, deals:()=>({dealt:dealtN,moves,next:nextPiece,grace:levelDef(level).grace,wild:wildOf(moves,levelDef(level).grace,levelDef(level).ramp),diff:levelDef(level).diff}), dodge:()=>luckyDodge(), canDodge:()=>canDodge(), setMoves:(n)=>{ moves=n; updateBar(); }, pl:()=>({...plStats(),shapes:dayState.shapes||{},life:life.shapes||{}}), cart:()=>{ $('cartBar').onclick(); }, leave:()=>{ if(starsNow()>=1&&!reached) reachTarget(); }, openCraft:(f)=>openCraft(f), beltTap:(i)=>beltTap(i), belt:()=>specials.slice(), zonePop:(z)=>openZonePop(z,document.querySelectorAll('.zchip')[z]||document.body), setNext:(p)=>{ nextPiece=p; drawTray(); }, tickPotions:(n=1)=>{ for(let k=0;k<n;k++) tickPotions(); }, setCollected:(o)=>{collected=o;}, collected:()=>collected, tickDay:()=>refreshIfNewDay(), fx:()=>({fxList:fxList.length,fxParts:fxParts.length,particles:particles.length}), setDayRaw:(d)=>{ dayState.day=d; saveDay(); }, musicOn:()=>!!(music&&music.isOn()), life:()=>life, settings:()=>settings, tut:()=>tut, fillHome:()=>fillHome(), showHome:()=>showHome(), resetText:()=>Meta.resetText(), share:()=>doShare(), reach:()=>reachTarget(), hint:()=>useHint(), mod:()=>modifierFor(dayState.day), tcost:(t)=>tcost(t), addSpecial:(m)=>{ const i=specials.findIndex((v,k)=>!v&&k<beltCap()); if(i>=0) specials[i]=m; else specials[beltCap()-1]=m; renderDock(); }, tilt:()=>mercyTilt(), practice:()=>practice, previewDay:(d)=>{ dayState.day=d; buildMap(); }, setTool:(t,dur)=>{ dayState.tool=t; if(dur!==undefined) dayState.dur=dur; saveDay(); }, run:()=>dayState, forge:(t)=>forgeTool(t), forgeMoment:(t)=>forgeMoment(t), mend:()=>mendTools(), settle:()=>{ settle(dayState.day); saveDay(); }, setRun:(o)=>{ Object.assign(dayState,o); saveDay(); }, frontier:()=>frontier(), openCore:()=>openCore(), placePortal:()=>placePortal(), fragments:(n)=>{ if(n!==undefined){ fragments=n; saveProfile(); } return fragments; }, markDone:(a)=>{ dayState.done=a.slice(); saveDay(); }, openMap:()=>showMap({}), buildMap:()=>buildMap(), mapInfo:()=>({maxY:mapState().maxY,map:MAP}), newDay:(d)=>{ const s0=lsGet(K_DAY); if(s0){ s0.day=d; lsSet(K_DAY,s0); } checkDay(); }, history:()=>({}), setBank:(b)=>{ bank=b; updateStash(); }, craftTool:(t)=>forgeTool(t),    allClearBonus, gameOver:()=>gameOver(), giveHand:(h)=>{Object.assign(hand,h); updateStash();}, drink:(m)=>drinkPotion(m||'luck'), workshop:(id)=>{ if(id){ const w=WORKSHOP[id]; if(w&&!wk()[id]){ wk()[id]=1; saveDay(); renderDock(); } } return {...wk()}; }, build:(id)=>buildWorkshop(id), fitDock:()=>fitDock(), potions:()=>({luck,luckLive,prot,protLive}), deal:()=>dealSet(), complete:()=>{ if(!reached){ reached=true; reachScore=score; decided=false; } if(starsNow()<1) score=Math.max(score,starAt()[0]); bankBoard(); }, result:()=>showResult(), retry:()=>retryBoard(), audioState:()=>ac?ac.state:'none',
+  setScore:(v)=>{score=v;}, bar:()=>{ shown=score; updateBar(); }, deals:()=>({dealt:dealtN,moves,next:nextPiece,grace:levelDef(level).grace,wild:wildOf(moves,levelDef(level).grace,levelDef(level).ramp),diff:levelDef(level).diff}), dodge:()=>luckyDodge(), canDodge:()=>canDodge(), setMoves:(n)=>{ moves=n; updateBar(); }, pl:()=>({...plStats(),shapes:dayState.shapes||{},life:life.shapes||{}}), cart:()=>{ $('cartBar').onclick(); }, leave:()=>{ if(starsNow()>=1&&!reached) reachTarget(); }, openCraft:(f)=>openCraft(f), beltTap:(i)=>beltTap(i), belt:()=>specials.slice(), zonePop:(z)=>openZonePop(z,document.querySelectorAll('.zchip')[z]||document.body), setNext:(p)=>{ nextPiece=p; drawTray(); }, tickPotions:(n=1)=>{ for(let k=0;k<n;k++) tickPotions(); }, setCollected:(o)=>{collected=o;}, collected:()=>collected, tickDay:()=>refreshIfNewDay(), fx:()=>({fxList:fxList.length,fxParts:fxParts.length,particles:particles.length}), setDayRaw:(d)=>{ dayState.day=d; saveDay(); }, musicOn:()=>!!(music&&music.isOn()), life:()=>life, settings:()=>settings, tut:()=>tut, fillHome:()=>fillHome(), showHome:()=>showHome(), resetText:()=>Meta.resetText(), share:()=>doShare(), reach:()=>reachTarget(), hint:()=>useHint(), mod:()=>modifierFor(dayState.day), tcost:(t)=>tcost(t), addSpecial:(m)=>{ const i=specials.findIndex((v,k)=>!v&&k<beltCap()); if(i>=0) specials[i]=m; else specials[beltCap()-1]=m; renderDock(); }, tilt:()=>mercyTilt(), previewDay:(d)=>{ dayState.day=d; buildMap(); }, setTool:(t)=>{ dayState.tool=t; saveDay(); }, run:()=>dayState, forge:(t)=>forgeTool(t), forgeMoment:(t)=>forgeMoment(t), settle:()=>{ settle(dayState.day); saveDay(); }, setRun:(o)=>{ Object.assign(dayState,o); saveDay(); }, frontier:()=>frontier(), openCore:()=>openCore(), placePortal:()=>placePortal(), fragments:(n)=>{ if(n!==undefined){ fragments=n; saveProfile(); } return fragments; }, markDone:(a)=>{ dayState.done=a.slice(); saveDay(); }, openMap:()=>showMap({}), buildMap:()=>buildMap(), mapInfo:()=>({maxY:mapState().maxY,map:MAP}), newDay:(d)=>{ const s0=lsGet(K_DAY); if(s0){ s0.day=d; lsSet(K_DAY,s0); } checkDay(); }, history:()=>({}), setBank:(b)=>{ bank=b; updateStash(); }, craftTool:(t)=>forgeTool(t),    allClearBonus, gameOver:()=>gameOver(), giveHand:(h)=>{Object.assign(hand,h); updateStash();}, drink:(m)=>drinkPotion(m||'luck'), workshop:(id)=>{ if(id){ const w=WORKSHOP[id]; if(w&&!wk()[id]){ wk()[id]=1; saveDay(); renderDock(); } } return {...wk()}; }, build:(id)=>buildWorkshop(id), fitDock:()=>fitDock(), potions:()=>({luck,luckLive,prot,protLive}), deal:()=>dealSet(), complete:()=>{ if(!reached){ reached=true; reachScore=score; decided=false; } if(starsNow()<1) score=Math.max(score,starAt()[0]); bankBoard(); }, result:()=>showResult(), retry:()=>retryBoard(), audioState:()=>ac?ac.state:'none',
 }};
 start();
 })();

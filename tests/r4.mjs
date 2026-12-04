@@ -96,7 +96,7 @@ check(await T(() => document.querySelectorAll('.shStar.got').length === 3 && !!d
 await page.tap('#resGo'); await page.waitForTimeout(3200); s = await st();
 check(s.day.stars[10] === 3 && s.day.scores[10] > tg5 + D.starBonus(3, tg5) - 1, `the board is banked with 3 stars (bonus ${D.starBonus(3, tg5)})`);
 // 5. a worse replay never lowers the stars you already have
-await board(10); check(!(await tt('practice')), 'a replay is an ordinary board (it gives ore)'); await finish(sa5[0]); await page.tap('#resGo'); await page.waitForTimeout(3200);
+await board(10); await finish(sa5[0]); await page.tap('#resGo'); await page.waitForTimeout(3200);
 check((await st()).day.stars[10] === 3, 'a 1-star replay keeps the 3 stars');
 // 6. once the board has ended it cannot cave in, and the results sheet comes back after a reload
 await board(11); await finish((await T(() => window.__deepcore.test.def().starAt))[0]);

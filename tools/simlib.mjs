@@ -72,7 +72,7 @@ function botMove(lo, hi, pcs, rnd) {
 
 // One board under the v2.0.4 rules: a fixed number of deals, a fixed ore budget, points from play (D.placePoints), stars from points.
 // win = every deal placed and at least 1 star. fails: earlier cave-ins on this board (the dealer's mercy tilt). onMine(mats) may
-// return 'break' to stop the board (tools/run.mjs: the Galaxy Alloy tools breaking in the Crust).
+// return 'break' to stop the board (no caller uses it since tool wear was removed in Dec 2026).
 export function runBoard(zi, bj, seed, fails = 0, _unused = null, onMine = null) {
   const def = { ...D.boardParams(zi, bj, null, cfg.diff) }, rnd = makeRun(seed);
   const mats = prefill(def, rnd); let [lo, hi] = bitsOf(mats);

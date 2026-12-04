@@ -50,7 +50,6 @@ const live = await T(() => new Promise(res => { let n = 0; const o = CanvasRende
 check(live > 20, `the board still animates (${live} clears in half a second)`);
 
 // replaying a cleared board gives ore again (the stash lasts the whole descent)
-check(!(await tt('practice')), 'replaying a cleared board is not a practice run any more');
 await tt('setBank', { coal: 3 });
 await T(() => { const t = window.__deepcore.test; for (let c = 0; c < 8; c++) t.setCell(7, c, null); ['coal', 'coal', 'copper', 'log', 'log', 'copper'].forEach((m, c) => t.setCell(7, c, m)); t.setPieces([{ cells: [[0, 0], [0, 1]], h: 1, w: 2, mats: ['stone', 'stone'], sid: 1 }, null, null]); t.place(0, 7, 6); });
 await page.waitForTimeout(2300); let s = await st();
@@ -91,7 +90,7 @@ await close();
   await M.page.goto(M.base + '?debug'); await M.page.waitForTimeout(800);
   const r = await M.page.evaluate(() => ({ s: window.__deepcore.test.state().dayState, schema: localStorage.getItem('deepcore-schema') }));
   check(r.schema === '7' && r.s.done.length === 44 && r.s.done.includes(43) && !r.s.done.includes(44) && r.s.tool === 5, `an old run keeps its depth on 8-board layers (${r.s.done.length} boards cleared, schema ${r.schema})`);
-  check(r.s.stars[8] === 3 && r.s.scores[8] === 900 && r.s.campsMade.includes(5) && r.s.dur === 100, 'stars and points move to the matching board; camps and tools carry over');
+  check(r.s.stars[8] === 3 && r.s.scores[8] === 900 && r.s.campsMade.includes(5), 'stars and points move to the matching board; camps carry over');
   check(M.errors.length === 0, 'no page errors after the migration ' + M.errors.join(' | ')); await M.close(); }
 // v6 (2.2.0, F-10): someone holding a potion gets the brewing table; specials beyond the new slots go back to the stash as ore
 { const M = await phone(); await M.ctx.addInitScript(() => { if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1'); localStorage.clear();

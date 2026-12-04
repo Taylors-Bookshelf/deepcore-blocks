@@ -47,12 +47,11 @@ await tt('markDone', upto(5)); await tt('setRun', { lastClear: '2000-01-01', day
 check(s.day.done.length === 0, `the Forest has no camp: a missed day drops you to its start (${s.day.done.length})`);
 await page.tap('#pOk');
 
-// ---- no tool wear until backlog F-9: the Crust can't break the tools ----
-await tt('setTool', 5, 1); await tt('markDone', upto(48)); await tt('start', 48); await page.waitForTimeout(2600);
-check(await T(() => !document.getElementById('durChip') || document.getElementById('durChip').hidden), 'no tool meter on the board');
+// ---- no tool wear (removed Dec 2026; backlog F-9 may bring durability back): the Crust can't break the tools ----
+await tt('setTool', 5); await tt('markDone', upto(48)); await tt('start', 48); await page.waitForTimeout(2600);
 await T(() => { const t = window.__deepcore.test; for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) t.setCell(r, c, null); for (let c = 0; c < 6; c++) t.setCell(7, c, 'crust'); t.setCell(0, 0, 'crust'); t.setPieces([{ cells: [[0, 0], [0, 1]], h: 1, w: 2, mats: ['crust', 'crust'], sid: 1 }, null, null]); t.place(0, 7, 6); });
 await page.waitForTimeout(2500); s = await st();
-check(s.screen === 'game' && s.day.dur === 1, `mining crust rock doesn't wear or break the tools (${s.screen}, ${s.day.dur})`);
+check(s.screen === 'game' && s.day.tool === 5, `mining crust rock doesn't wear or break the tools (${s.screen}, tools ${s.day.tool})`);
 
 // ---- the Ancient Core ----
 await tt('setTool', 5, 90); await tt('markDone', upto(56)); await tt('setRun', { scores: { 0: 500, 1: 900 } }); await tt('openMap'); await page.waitForTimeout(800);

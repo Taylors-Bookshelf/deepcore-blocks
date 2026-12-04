@@ -56,12 +56,6 @@ const TOOLS=[
   {id:'galaxy',  name:'Diamond tools',      short:'Diamond',      cost:{meteorite:22, iron:15, diamond:2}},
 ];
 const toolNeeded=z=>Math.min(z,TOOLS.length-1);
-// Galaxy Alloy wears down in the deepest rock. Prism ore mends it: in Magmastone one prism ore mends it completely,
-// in the Crust each one mends PRISM_MEND points; each prism ore in the stash mends STASH_MEND at the forge.
-// TOOL_WEAR is off since v2.1.0: wear could break the tools in the Crust with no warning. Backlog F-9 brings durability back for every
-// layer, with repairs on the board and no lost progress; the numbers below are the old Galaxy Alloy rule, kept until then.
-const TOOL_WEAR=false;
-const WEAR={ember:.04, crust:.62}, PRISM_MEND=7, STASH_MEND=12, DUR_MAX=100, DUR_AFTER_BREAK=60;
 // Craftable specials (anvil). Never spawn randomly.
 // Bone is mined only in the Forest; below it, bone comes from Fossils (FOSSIL_BONE), so potions stay scarce
 const FOSSIL_BONE=[4,8];
@@ -205,6 +199,6 @@ function boardParams(zi,j,mod,diff){
     target:starAt[0]||0, grace:DEALS[zi]*3, ramp:df.ramp, diff:df.id, core:!!z.core, d:Math.min(.97,z.d[0]+(z.d[1]-z.d[0])*f), pre:Math.round(z.pre[0]+(z.pre[1]-z.pre[0])*f) };
 }
 const lineName=n=> n>=5?'Mega!' : n===4?'Quad!' : n===3?'Triple!' : n===2?'Double!' : '';
-const api={DIFFS,diffOf,TOOL_WEAR,POTION_MOVES,WORKSHOP,BELT_MAX,SCORE,comboBonus,streakBonus,stepStreak,placePoints,DEALS,STAR_LINES,FIRST_BOARD_STARS,starsFromScore,ORE_BUDGET,FOSSIL_BONE,TREASURE,specialHaul,MODIFIERS,modifierFor,holidayFor,toolCost,TOOLS,toolNeeded,WEAR,PRISM_MEND,STASH_MEND,DUR_MAX,DUR_AFTER_BREAK,Z_START,CORE_IDX,CRUST_Z,MAGMA_Z,zoneOfIdx,jOfIdx,idxOf,STAR_ORES,starBonus,lineName,GEM_KEYS,boardParams,BASE_MATS,rng,hashStr,ORES,VAL,SPECIAL_RATE,SPECIAL_MIX,DROPS,tierOf,ZONES,BOARD_COUNT,RECIPES,STASH_KEYS};
+const api={DIFFS,diffOf,POTION_MOVES,WORKSHOP,BELT_MAX,SCORE,comboBonus,streakBonus,stepStreak,placePoints,DEALS,STAR_LINES,FIRST_BOARD_STARS,starsFromScore,ORE_BUDGET,FOSSIL_BONE,TREASURE,specialHaul,MODIFIERS,modifierFor,holidayFor,toolCost,TOOLS,toolNeeded,Z_START,CORE_IDX,CRUST_Z,MAGMA_Z,zoneOfIdx,jOfIdx,idxOf,STAR_ORES,starBonus,lineName,GEM_KEYS,boardParams,BASE_MATS,rng,hashStr,ORES,VAL,SPECIAL_RATE,SPECIAL_MIX,DROPS,tierOf,ZONES,BOARD_COUNT,RECIPES,STASH_KEYS};
 if(typeof module!=='undefined'&&module.exports) module.exports=api; else root.DeepcoreData=api;
 })(typeof self!=='undefined'?self:globalThis);
