@@ -1,0 +1,3 @@
+// The parts of the game screen layer (src/game/), in the order they run. index.html runs them after the sprites have loaded,
+// the service worker keeps them for offline play, and the tests read them. Add a new part here.
+self.GAME_PARTS = ['src/game/setup.js', 'src/game/art.js', 'src/game/state.js', 'src/game/layout.js', 'src/game/effects.js', 'src/game/settings.js', 'src/game/sound.js', 'src/game/play.js', 'src/game/craft.js', 'src/game/guide.js', 'src/game/save.js', 'src/game/screens.js', 'src/game/map.js', 'src/game/finale.js', 'src/game/drag.js', 'src/game/render.js', 'src/game/tutorial.js', 'src/game/boot.js'];

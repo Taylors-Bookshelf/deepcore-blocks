@@ -1,11 +1,11 @@
 // Release 2.0.2: the tutorial rejects off-target drops (B-3), resource counts sit below their icons and cap at 99+ (B-4),
 // the map and the board recover after the phone sleeps (B-1), and the Geode and side tunnels are gone (I-6, side tunnels).
-import { readFile } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
 import { phone, touchDrag, makeChecker } from './helpers.mjs';
 const { check, fails } = makeChecker();
 
 // ---- source: the Geode is gone for good ----
-{ const src = (await Promise.all(['src/data.js', 'src/core.js', 'src/game.js', 'src/meta.js', 'src/maps.js', 'index.html'].map(f => readFile(new URL('../' + f, import.meta.url), 'utf8')))).join('\n');
+{ const src = (await Promise.all(['src/data.js', 'src/core.js', ...(await readdir(new URL('../src/game/', import.meta.url))).map(f => 'src/game/' + f), 'src/meta.js', 'src/maps.js', 'index.html'].map(f => readFile(new URL('../' + f, import.meta.url), 'utf8')))).join('\n');
   check(!/geode|prism stone|'prism'|\bprism:/i.test(src), 'no Geode (or its old name, Prism Stone) left anywhere in the game');
   check(!/STRIP_BASE|stripGoals|side tunnel/i.test(src), 'no side tunnels left in the game'); }
 

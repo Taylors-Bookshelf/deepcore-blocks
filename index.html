@@ -187,7 +187,10 @@
 <script src="src/maps.js"></script>
 <script src="src/meta.js"></script>
 <script src="src/assets.js"></script>
-<script>DeepcoreAssets.ready.then(function(){ var s=document.createElement("script"); s.src="src/game.js"; document.body.appendChild(s); });
+<script src="src/parts.js"></script>
+<script>// once the sprites have loaded: fetch every part of the game (src/parts.js), then run them in order in one go
+DeepcoreAssets.ready.then(function(){ return Promise.all(GAME_PARTS.map(function(p){ return fetch(p).then(function(r){ if(!r.ok) throw new Error(p+" "+r.status); return r.text(); }); })); })
+  .then(function(code){ code.forEach(function(c,i){ var s=document.createElement("script"); s.text=c+"\n//# sourceURL="+GAME_PARTS[i]; document.body.appendChild(s); }); });
 setTimeout(function(){ if(!window.__dcReady){ var b=document.getElementById('bootError'); if(b) b.hidden=false; } },10000);</script>
 <script>
 if('serviceWorker' in navigator && location.protocol!=='file:') navigator.serviceWorker.register('sw.js').catch(()=>{});
