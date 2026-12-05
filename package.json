@@ -2,16 +2,33 @@
   "name": "deepcore-blocks",
   "version": "2.9.2",
   "private": true,
-  "description": "Deepcore Blocks: a mining block puzzle (web app, installable as a PWA).",
+  "description": "Deepcore Blocks: a mining block puzzle (web app, installable as a PWA; iOS and Android apps through Capacitor).",
   "scripts": {
     "start": "npx --yes http-server . -p 8080 -c-1",
     "test": "node tests/run.mjs",
     "sim": "node tools/sim.mjs",
     "descent": "node tools/run.mjs",
     "test:balance": "node tests/balance.mjs",
-    "refs:update": "UPDATE=1 node tests/sounds.mjs && UPDATE=1 node tests/screens.mjs"
+    "refs:update": "UPDATE=1 node tests/sounds.mjs && UPDATE=1 node tests/screens.mjs",
+    "app:copy": "node tools/build-app.mjs",
+    "app:sync": "node tools/build-app.mjs && npx cap sync",
+    "app:ios": "npm run app:sync && npx cap open ios",
+    "app:android": "npm run app:sync && npx cap open android",
+    "app:icons": "npx capacitor-assets generate --assetPath resources --iconBackgroundColor \"#46494f\" --splashBackgroundColor \"#46494f\" --iconBackgroundColorDark \"#46494f\" --splashBackgroundColorDark \"#46494f\" --ios --android"
   },
   "devDependencies": {
+    "@capacitor/android": "^9.1.0",
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^9.1.0",
+    "@capacitor/ios": "^9.1.0",
     "playwright": "^1.47.0"
+  },
+  "dependencies": {
+    "@capacitor/app": "^9.0.2",
+    "@capacitor/core": "^9.1.0",
+    "@capacitor/haptics": "^9.0.0",
+    "@capacitor/preferences": "^9.0.2",
+    "@capacitor/splash-screen": "^9.0.2",
+    "@capacitor/status-bar": "^9.0.2"
   }
 }

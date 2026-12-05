@@ -35,7 +35,7 @@ function migrate(){
   try{ localStorage.removeItem('deepcore-mode'); localStorage.setItem('deepcore-schema',String(SCHEMA)); }catch(e){}
 }
 function start(){
-  window.__dcReady=true;
+  window.__dcReady=true; if(window.DeepcoreNative) DeepcoreNative.gameReady();
   migrate(); loadSettings(); loadLife(); applyDisplaySettings(); setSoundUI(); loadProfile(); checkDay(); fitDock(); buildStash(); renderBelt(); updateLuckUI();
   grid=emptyGrid(); pieces=null; showHome();
   layout(); drawTray(); ensureLoop();
@@ -49,4 +49,20 @@ if(['localhost','127.0.0.1','[::1]'].includes(location.hostname) && /[?&]debug\b
   sndKeys:()=>Object.keys(SND), snd:(k,a=3)=>{ SND[k](a); return true; }, blip:(...a)=>blip(...a), saveBoardNow:()=>saveBoard(),
   setScore:(v)=>{score=v;}, bar:()=>{ shown=score; updateBar(); }, deals:()=>({dealt:dealtN,moves,next:nextPiece,grace:levelDef(level).grace,wild:wildOf(moves,levelDef(level).grace,levelDef(level).ramp),diff:levelDef(level).diff}), dodge:()=>luckyDodge(), canDodge:()=>canDodge(), setMoves:(n)=>{ moves=n; updateBar(); }, pl:()=>({...plStats(),shapes:dayState.shapes||{},life:life.shapes||{}}), cart:()=>{ $('cartBar').onclick(); }, leave:()=>{ if(starsNow()>=1&&!reached) reachTarget(); }, openCraft:(f)=>openCraft(f), beltTap:(i)=>beltTap(i), belt:()=>specials.slice(), zonePop:(z)=>openZonePop(z,document.querySelectorAll('.zchip')[z]||document.body), setNext:(p)=>{ nextPiece=p; drawTray(); }, tickPotions:(n=1)=>{ for(let k=0;k<n;k++) tickPotions(); }, setCollected:(o)=>{collected=o;}, collected:()=>collected, tickDay:()=>refreshIfNewDay(), fx:()=>({fxList:fxList.length,fxParts:fxParts.length,particles:particles.length}), setDayRaw:(d)=>{ dayState.day=d; saveDay(); }, musicOn:()=>!!(music&&music.isOn()), life:()=>life, settings:()=>settings, tut:()=>tut, fillHome:()=>fillHome(), showHome:()=>showHome(), resetText:()=>Meta.resetText(), share:()=>doShare(), reach:()=>reachTarget(), hint:()=>useHint(), mod:()=>modifierFor(dayState.day), tcost:(t)=>tcost(t), addSpecial:(m)=>{ const i=specials.findIndex((v,k)=>!v&&k<beltCap()); if(i>=0) specials[i]=m; else specials[beltCap()-1]=m; renderBelt(); }, tilt:()=>mercyTilt(), previewDay:(d)=>{ dayState.day=d; buildMap(); }, setTool:(t)=>{ dayState.tool=t; saveDay(); }, run:()=>dayState, forge:(t)=>forgeTool(t), forgeMoment:(t)=>forgeMoment(t), settle:()=>{ settle(dayState.day); saveDay(); }, setRun:(o)=>{ Object.assign(dayState,o); saveDay(); }, frontier:()=>frontier(), openCore:()=>openCore(), placePortal:()=>placePortal(), fragments:(n)=>{ if(n!==undefined){ fragments=n; saveProfile(); } return fragments; }, markDone:(a)=>{ dayState.done=a.slice(); saveDay(); }, openMap:()=>showMap({}), buildMap:()=>buildMap(), mapInfo:()=>({maxY:mapState().maxY,map:MAP}), newDay:(d)=>{ const s0=lsGet(K_DAY); if(s0){ s0.day=d; lsSet(K_DAY,s0); } checkDay(); }, history:()=>({}), setBank:(b)=>{ bank=b; updateStash(); }, craftTool:(t)=>forgeTool(t),    allClearBonus, gameOver:()=>gameOver(), giveHand:(h)=>{Object.assign(hand,h); updateStash();}, drink:(m)=>drinkPotion(m||'luck'), workshop:(id)=>{ if(id){ const w=WORKSHOP[id]; if(w&&!wk()[id]){ wk()[id]=1; saveDay(); renderBelt(); } } return {...wk()}; }, build:(id)=>buildWorkshop(id), fitDock:()=>fitDock(), potions:()=>({luck,luckLive,prot,protLive}), deal:()=>dealSet(), complete:()=>{ if(!reached){ reached=true; reachScore=score; decided=false; } if(starsNow()<1) score=Math.max(score,starAt()[0]); bankBoard(); }, result:()=>showResult(), retry:()=>retryBoard(), audioState:()=>ac?ac.state:'none',
 }};
+// ---- the iOS and Android apps (src/native.js): save and go quiet in the background, wake up on return, Android's back button ----
+if(window.DeepcoreNative&&DeepcoreNative.isNative){
+  DeepcoreNative.onPause(()=>{ if(curScreen==='game') saveBoard(); saveProfile(); if(ac) ac.suspend().catch(()=>{}); });
+  DeepcoreNative.onResume(()=>{ wakeAudio(); onResume(); });
+  // back closes the top dialog or panel first, pauses a board, and goes from the map or Settings to home; on home it closes the app
+  DeepcoreNative.onBack(()=>{ const open=id=>{ const e=$(id); return !!e&&!e.hidden; };
+    if(open('askScrim')){ $('askNo').click(); return true; }
+    if(open('coach')||open('forgeMoment')||open('core')||open('credits')) return true;
+    for(const id of ['info','nodeCard','profile','feedback','soundPop']) if(open(id)){ $(id).hidden=true; return true; }
+    if(open('zonePop')){ closeZonePop(); return true; }
+    if(open('craftPanel')){ $('craftClose').click(); return true; }
+    if(open('sheetScrim')){ if(sheetMode==='pause') closeSheet(); return true; }
+    if(curScreen==='game'){ if(!busy) openPause(); return true; }
+    if(curScreen==='map'||(curScreen==='home'&&$('homeMain').hidden)){ showHome(); return true; }
+    return false; });
+}
 start();

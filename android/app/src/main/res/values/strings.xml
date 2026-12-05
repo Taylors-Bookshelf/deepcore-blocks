@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Deepcore Blocks</string>
+    <string name="title_activity_main">Deepcore Blocks</string>
+    <string name="package_name">com.taylorsbookshelf.deepcore</string>
+    <string name="custom_url_scheme">com.taylorsbookshelf.deepcore</string>
+</resources>

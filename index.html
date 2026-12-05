@@ -181,6 +181,7 @@
 <canvas id="ghost" hidden></canvas>
 <script src="src/version.js"></script>
 <script src="src/config.js"></script>
+<script src="src/native.js"></script>
 <script src="src/analytics.js"></script>
 <script src="src/data.js"></script>
 <script src="src/core.js"></script>
@@ -188,12 +189,13 @@
 <script src="src/meta.js"></script>
 <script src="src/assets.js"></script>
 <script src="src/parts.js"></script>
-<script>// once the sprites have loaded: fetch every part of the game (src/parts.js), then run them in order in one go
-DeepcoreAssets.ready.then(function(){ return Promise.all(GAME_PARTS.map(function(p){ return fetch(p).then(function(r){ if(!r.ok) throw new Error(p+" "+r.status); return r.text(); }); })); })
+<script>// once the sprites have loaded (and, in the apps, the saves are back): fetch every part of the game (src/parts.js), then run them in order in one go
+Promise.all([DeepcoreAssets.ready, DeepcoreNative.ready]).then(function(){ return Promise.all(GAME_PARTS.map(function(p){ return fetch(p).then(function(r){ if(!r.ok) throw new Error(p+" "+r.status); return r.text(); }); })); })
   .then(function(code){ code.forEach(function(c,i){ var s=document.createElement("script"); s.text=c+"\n//# sourceURL="+GAME_PARTS[i]; document.body.appendChild(s); }); });
 setTimeout(function(){ if(!window.__dcReady){ var b=document.getElementById('bootError'); if(b) b.hidden=false; } },10000);</script>
 <script>
-if('serviceWorker' in navigator && location.protocol!=='file:') navigator.serviceWorker.register('sw.js').catch(()=>{});
+// the apps carry their files inside them, so only the website uses the offline cache
+if('serviceWorker' in navigator && location.protocol!=='file:' && !DeepcoreNative.isNative) navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
 </html>

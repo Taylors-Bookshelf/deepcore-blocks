@@ -109,7 +109,8 @@ const SND={
   core:()=>[-5,0,4,7].forEach((s,j)=>cry(s,j*.4,.05)),                                   // Slow crystals
   portal:()=>{ swell([-12,0,4,7,12],0,3.2,.03,1); [0,4,7,12,16,19,24,28].forEach((s,j)=>kal(s,j*.17,.08)); },   // Kalimba ascent
 };
-function buzz(p){ try{ if(soundOn&&navigator.vibrate) navigator.vibrate(p); }catch(e){} }
+// in the iOS and Android apps a pattern plays as haptic taps (src/native.js); on the web, navigator.vibrate (Android browsers only)
+function buzz(p){ try{ if(!soundOn) return; if(window.DeepcoreNative&&DeepcoreNative.isNative) DeepcoreNative.buzz(p); else if(navigator.vibrate) navigator.vibrate(p); }catch(e){} }
 // crisp title text: the glow is a soft halo behind the letters, never a blur on them (v2.7.0: treasure text looked fuzzy)
 function crispText(ctx,text,x,y,px,fill,glow,weight=700){ if(settings.large&&px<30) px*=1.18;   // v2.9.2 (B-15): small canvas text grows with Larger text too
   ctx.save(); ctx.font=`${weight} ${px}px ${FONT_D}`; ctx.textAlign='center'; ctx.textBaseline='middle';

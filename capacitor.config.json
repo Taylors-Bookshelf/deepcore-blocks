@@ -1,0 +1,12 @@
+{
+  "appId": "com.taylorsbookshelf.deepcore",
+  "appName": "Deepcore Blocks",
+  "webDir": "www",
+  "backgroundColor": "#46494f",
+  "ios": { "contentInset": "never", "backgroundColor": "#46494f" },
+  "android": { "backgroundColor": "#46494f" },
+  "plugins": {
+    "SplashScreen": { "launchAutoHide": false, "backgroundColor": "#46494f", "showSpinner": false },
+    "StatusBar": { "style": "DARK", "overlaysWebView": true }
+  }
+}
