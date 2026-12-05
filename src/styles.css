@@ -26,7 +26,6 @@ button.go{background:var(--lamp);color:var(--on-lamp);font-weight:700;box-shadow
 button.go:hover{background:#ffd878}
 .label{font-size:calc(12px * var(--ts));font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted)}
 .fine{margin:4px 0 0;font-size:calc(13px * var(--ts));color:var(--muted);line-height:1.4}
-.plus{margin-left:5px;color:#8bf0a0;font-weight:700}
 .tier{display:inline-block;font-size:calc(10px * var(--ts));font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--on-lamp);background:var(--easy);padding:1px 6px;border-radius:3px}
 .tier[data-t="Medium"]{background:var(--medium)}
 .tier[data-t="Hard"]{background:var(--hard)}
@@ -39,7 +38,6 @@ h1,h2,h3{font-family:var(--font-display);font-weight:400;margin:0}
 
 .hmid{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
 #zoneName{font-size:calc(13px * var(--ts));font-weight:700;letter-spacing:1px;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hrow{display:flex;gap:6px;align-items:center;white-space:nowrap}
 
 .ibtn{width:40px;height:44px;min-height:44px;padding:0;border-radius:10px;display:flex;align-items:center;justify-content:center;flex:none}
 .soundBtn .mx{display:none}
@@ -48,10 +46,6 @@ h1,h2,h3{font-family:var(--font-display);font-weight:400;margin:0}
 .soundBtn[aria-pressed="false"] .mx{display:inline;stroke:var(--danger-text)}
 .ibtn.pill{width:auto;padding:0 10px;gap:4px;font-size:calc(13px * var(--ts));font-weight:700}
 #goalsBar{flex:none;min-height:36px;display:flex;align-items:center}
-.pbar{position:relative;width:100%;height:36px;border-radius:6px;background:var(--inset);box-shadow:inset 0 0 0 1px var(--panel-line);overflow:hidden}
-.pfill{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--fill);box-shadow:inset 0 3px 0 rgba(255,255,255,.18),inset 0 -3px 0 rgba(0,0,0,.18);transition:width .2s}
-.pbar.full .pfill{background:#7cc06a}
-.ptxt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:6px;font-family:var(--font-display);text-shadow:0 2px 0 rgba(0,0,0,.5)}
 #pscore{font-size:calc(30px * var(--ts));line-height:1;color:var(--text)}
 #pgoal{font-size:calc(20px * var(--ts));line-height:1;color:var(--muted)}
 #stash{flex:none;height:52px;border-radius:10px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--panel-line);padding:0 10px;display:flex;align-items:center}
@@ -71,13 +65,10 @@ h1,h2,h3{font-family:var(--font-display);font-weight:400;margin:0}
 #boardWrap{flex:1 1 0;min-height:0;display:flex;align-items:center;justify-content:center}
 #boardWell{position:relative;padding:4px;border-radius:6px;background:var(--seam);box-shadow:0 0 0 1px var(--panel-line)}
 #board{display:block;image-rendering:pixelated}
-#dock{flex:none;display:flex;align-items:center;gap:8px;padding:8px;border-radius:10px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--panel-line)}
 
 .tool{position:relative;width:56px;height:56px;flex:none;padding:0;border-radius:4px;background:var(--slot);box-shadow:none;display:flex;align-items:center;justify-content:center;min-height:0;cursor:default}
 button.tool{cursor:grab;touch-action:none}
 .tool canvas.px{width:40px;height:40px;image-rendering:pixelated;display:block}
-.dockSp{flex:1}
-.dockDiv{width:1px;align-self:stretch;background:var(--panel-line)}
 
 @keyframes craftPulse{50%{box-shadow:0 0 0 2px var(--lamp),0 0 14px rgba(255,207,92,.55)}}
 #trayWrap{flex:none;position:relative}
@@ -85,7 +76,6 @@ button.tool{cursor:grab;touch-action:none}
 .slot{height:114px;min-width:0;border-radius:10px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--panel-line);display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:grab;touch-action:none}
 .slot canvas{image-rendering:pixelated;transition:transform .12s,opacity .12s}
 .slot.nofit canvas{opacity:.4;filter:grayscale(.7)}
-.slot.droptarget{box-shadow:inset 0 0 0 2px var(--lamp)}
 .slot.special canvas{animation:specialPulse 1.4s ease-in-out infinite}
 @keyframes specialPulse{0%,100%{filter:drop-shadow(0 0 3px rgba(255,214,110,.7))}50%{filter:drop-shadow(0 0 12px rgba(255,226,140,1)) brightness(1.15)}}
 @media (max-height:700px){ .slot{height:96px} }
@@ -131,31 +121,16 @@ button.tool{cursor:grab;touch-action:none}
 .menu .note{color:var(--muted);font-size:calc(13px * var(--ts));text-align:center;margin:0}
 .settings{display:flex;flex-direction:column;gap:14px;width:min(320px,100%);background:var(--panel);box-shadow:inset 0 0 0 1px var(--panel-line);border-radius:10px;padding:18px}
 .settings h2{font-size:calc(28px * var(--ts));color:var(--lamp)}
-.check{display:flex;align-items:center;gap:10px;font-size:calc(16px * var(--ts));font-weight:600}
-.check input{width:22px;height:22px;accent-color:var(--lamp)}
 .settings .fine{margin:0}
 
-/* ---------- modal panels: anvil, craft, field guide, day end ---------- */
+/* ---------- modal panels: Craft, field guide ---------- */
 #craftPanel,#info{position:fixed;inset:0;z-index:25;display:flex;align-items:center;justify-content:center;background:var(--scrim);padding:12px;box-sizing:border-box}
 #craftPanel .panel,#info .panel{width:min(480px,100%);max-height:92%;overflow:auto;background:var(--panel);box-shadow:inset 0 0 0 1px var(--panel-line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
 #craftPanel .top,#info .top{display:flex;align-items:center;justify-content:space-between}
 #craftPanel h2,#info h2{font-size:calc(30px * var(--ts));color:var(--lamp)}
-
-.recipe{display:grid;grid-template-columns:48px 1fr auto;gap:10px;align-items:center;background:var(--inset);box-shadow:inset 0 0 0 1px var(--panel-line);border-radius:10px;padding:8px}
-.recipe canvas.big{width:48px;height:48px;image-rendering:pixelated}
-.recipe .nm{font-size:calc(16px * var(--ts));font-weight:700}
-.recipe .ds{font-size:calc(12px * var(--ts));color:var(--muted);margin-block:2px 4px}
-.recipe .cost{display:flex;gap:8px;flex-wrap:wrap;font-family:var(--font-display);font-size:calc(18px * var(--ts))}
-.recipe .cost span{display:flex;align-items:center;gap:2px}
-.recipe .cost canvas{width:18px;height:18px;image-rendering:pixelated}
-.recipe .short{color:var(--danger-text)}
-.recipe .owned{font-size:calc(12px * var(--ts));color:var(--muted);text-align:center;margin-top:4px}
-.recipe button{font-size:calc(14px * var(--ts))}
 #craftBody{display:flex;flex-direction:column;gap:10px}
 #craftBody h3,#infoBody h3{margin:6px 0 0;font-size:calc(18px * var(--ts));color:var(--lamp);letter-spacing:1px}
 #craftBody .note{margin:0;font-size:calc(15px * var(--ts));color:var(--text);line-height:1.4}
-#craftBody .row2{display:flex;gap:8px}
-#craftBody .row2 button{flex:1}
 
 #infoTabs{display:flex;gap:6px;flex-wrap:wrap}
 #infoTabs button{padding:6px 12px;font-size:calc(14px * var(--ts));min-height:36px}
@@ -173,8 +148,6 @@ button.tool{cursor:grab;touch-action:none}
 /* ---------- world map ---------- */
 #map{position:fixed;inset:0;z-index:18;display:flex;flex-direction:column;background:#14110f}
 .maptop{display:flex;align-items:center;gap:10px;padding:max(env(safe-area-inset-top,0px),10px) 16px 10px;background:var(--panel);box-shadow:inset 0 -1px 0 var(--panel-line)}
-.mapmeta{flex:1 1 auto;min-width:0;white-space:nowrap}
-.mapmeta>*{overflow:hidden;text-overflow:ellipsis}
 
 #mapBadge{font-size:calc(12px * var(--ts));font-weight:700;color:var(--on-lamp);background:var(--lamp);border-radius:3px;padding:2px 6px;white-space:nowrap}
 #mapCraft{background:var(--lamp);color:var(--on-lamp);font-weight:700;box-shadow:inset 0 -3px 0 #b8892f;padding:8px 14px}
@@ -208,53 +181,23 @@ button.tool{cursor:grab;touch-action:none}
 #pMedal{width:96px;height:96px;image-rendering:pixelated;animation:fresh 1s ease-out}
 @media (prefers-reduced-motion: reduce){.node.open,.node.gate,.node.fresh,#pMedal,.bob,.swing,.spark{animation:none}.bigshake,.shake,#tutor.nudge{animation:none}.slot.special canvas{animation:none;filter:drop-shadow(0 0 6px rgba(255,214,110,.9))}#combo.show{animation-duration:.01s}.slot canvas,#banner{transition:none}}
 
-/* ---------- make-room sheet and destroy animation (design/effects.css) ---------- */
+/* ---------- bottom sheet (results, cave-in) and small animations (design/effects.css) ---------- */
 #sheetScrim{position:fixed;inset:0;z-index:40;background:var(--scrim);display:flex;flex-direction:column;justify-content:flex-end}
 #sheet{display:flex;flex-direction:column;gap:18px;padding:12px 20px max(env(safe-area-inset-bottom,0px),34px);border-radius:16px 16px 0 0;background:var(--panel);box-shadow:inset 0 1px 0 var(--handle);width:100%;max-width:560px;margin:0 auto}
 .sheet{animation:sheetUp .28s cubic-bezier(.2,.9,.3,1)}
 @keyframes sheetUp{from{transform:translateY(100%)}to{transform:none}}
-.shHandle{align-self:center;width:36px;height:4px;border-radius:2px;background:var(--handle)}
-.shHead{display:flex;gap:14px;align-items:center}
-.shHead .tool{width:64px;height:64px;box-shadow:inset 0 0 0 1px rgba(255,207,92,.5)}
-.shHead .tool canvas.px{width:46px;height:46px}
 .shLabel{font-size:calc(11px * var(--ts));font-weight:700;letter-spacing:2px;color:var(--lamp)}
 .shTitle{font-family:var(--font-display);font-size:calc(28px * var(--ts));line-height:1}
 .shBody{font-size:calc(14px * var(--ts));line-height:1.45;color:var(--muted)}
-.shPicks{display:flex;justify-content:center;gap:14px}
-.pickWrap{display:flex;flex-direction:column;align-items:center;gap:6px;width:84px}
-.pick{position:relative;width:72px;height:72px;padding:0;border-radius:6px;background:var(--inset);box-shadow:inset 0 0 0 1px var(--panel-line);display:flex;align-items:center;justify-content:center;cursor:pointer;min-height:0}
-.pick.on{background:var(--danger-bg);box-shadow:inset 0 0 0 2px var(--danger-ring)}
-.pick canvas.px{width:48px;height:48px;image-rendering:pixelated}
-.pickName{font-size:calc(11px * var(--ts));color:var(--muted);text-align:center}
-.pickWrap .pickName.sel{font-weight:700;letter-spacing:1.5px;color:var(--danger-text)}
-.crk{position:absolute;inset:0;pointer-events:none;width:100%;height:100%}
 .shBtns{display:flex;gap:10px}
 .shBtns button{height:48px;border-radius:8px;font-size:calc(15px * var(--ts));font-weight:700;letter-spacing:1px}
-
-.tool.anim{overflow:visible;z-index:6}
 .shake{animation:shake .45s linear}
-.cracks{animation:crackIn .2s steps(2) forwards}
-@keyframes crackIn{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
-.shardbox{position:relative;width:40px;height:40px}
-.shard{position:absolute;width:20px;height:20px;background-size:40px 40px;image-rendering:pixelated;animation-duration:.8s;animation-timing-function:cubic-bezier(.45,-.35,.9,.6);animation-fill-mode:forwards}
-.sh1{left:0;top:0;background-position:0 0;animation-name:f1}
-.sh2{left:20px;top:0;background-position:-20px 0;animation-name:f2;animation-delay:.04s}
-.sh3{left:0;top:20px;background-position:0 -20px;animation-name:f3;animation-delay:.08s}
-.sh4{left:20px;top:20px;background-position:-20px -20px;animation-name:f4;animation-delay:.02s}
-@keyframes f1{30%{transform:translate(-14px,-22px) rotate(-40deg)}100%{transform:translate(-40px,420px) rotate(-260deg);opacity:.9}}
-@keyframes f2{30%{transform:translate(14px,-26px) rotate(50deg)}100%{transform:translate(46px,430px) rotate(300deg);opacity:.9}}
-@keyframes f3{30%{transform:translate(-10px,-10px) rotate(-30deg)}100%{transform:translate(-22px,400px) rotate(-200deg);opacity:.9}}
-@keyframes f4{30%{transform:translate(12px,-12px) rotate(35deg)}100%{transform:translate(28px,410px) rotate(220deg);opacity:.9}}
-.dust{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;background:#c9ccd2;animation:dust .5s ease-out forwards}
-.d1{--dx:-26px;--dy:-18px}.d2{--dx:24px;--dy:-22px}.d3{--dx:-20px;--dy:16px}.d4{--dx:22px;--dy:14px}
-@keyframes dust{to{transform:translate(var(--dx),var(--dy));opacity:0}}
 .land{animation:land .5s cubic-bezier(.3,1.6,.5,1)}
 @keyframes land{from{transform:translateY(-70px) scale(.8);opacity:0}to{transform:none;opacity:1}}
 #skipHint{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:3;font-size:calc(12px * var(--ts));font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);background:rgba(12,13,16,.6);border-radius:12px;padding:3px 10px;pointer-events:none}
-@media (prefers-reduced-motion: reduce){#starChip i.gain,.shStar.got{animation:none}.sheet,.shake,.cracks,.land,.shard,.dust{animation-duration:.01s}}
+@media (prefers-reduced-motion: reduce){#starChip i.gain,.shStar.got{animation:none}.sheet,.shake,.land{animation-duration:.01s}}
 
-/* ---------- release 4: stars and banking, combo meter, hint, cave-in details ---------- */
-@keyframes cmPulse{40%{transform:scale(1.15)}}
+/* ---------- release 4: stars and banking, hint, cave-in details ---------- */
 #hintBtn{color:var(--lamp)}
 #hintBtn:disabled{color:#8a8d94;opacity:1}
 .slot.hint{box-shadow:inset 0 0 0 2px var(--lamp);animation:hintPulse .9s ease-in-out infinite}
@@ -279,17 +222,7 @@ button.tool{cursor:grab;touch-action:none}
 #overBar div{height:100%;background:var(--fill)}
 #overTip{font-size:calc(14px * var(--ts));line-height:1.4;max-width:300px;color:var(--text)!important}
 
-.hrow{overflow:hidden}
-
 /* ---------- release 5: home, profile, settings, feedback, tutorial ---------- */
-.menuRow{display:flex;gap:10px}.menuRow button{flex:1}
-
-.hcTop{display:flex;justify-content:space-between;align-items:baseline}
-.hcTop b{display:block;font-family:var(--font-display);font-weight:400;font-size:calc(28px * var(--ts));line-height:1}
-.hcTop .k{font-size:calc(12px * var(--ts));font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)}
-
-.hcChips{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.hcChips .chip{font-size:calc(13px * var(--ts));font-weight:600;padding:4px 10px;border-radius:999px;background:var(--inset);box-shadow:inset 0 0 0 1px var(--panel-line)}
 #shareBtn{margin-left:auto;min-height:34px;padding:4px 14px;font-size:calc(14px * var(--ts))}
 #installHint{background:var(--panel);box-shadow:inset 0 0 0 2px var(--lamp);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
 #installHint p{margin:0;font-size:calc(14px * var(--ts));line-height:1.4}
@@ -298,7 +231,6 @@ button.tool{cursor:grab;touch-action:none}
 .settings h3{font-size:calc(16px * var(--ts));color:var(--lamp);letter-spacing:1px;margin-top:4px}
 .settings .row{display:flex;gap:8px}.settings .row button{flex:1}
 .settings button.danger{color:var(--danger-text)}
-.slider{display:flex;align-items:center;gap:10px;font-size:calc(16px * var(--ts));font-weight:600}.slider input{flex:1;accent-color:var(--lamp)}
 #codeBox{display:flex;flex-direction:column;gap:8px}
 textarea{width:100%;font-family:var(--font-ui);font-size:calc(14px * var(--ts));color:var(--text);background:var(--inset);border:0;border-radius:8px;box-shadow:inset 0 0 0 1px var(--panel-line);padding:10px;resize:none;user-select:text;-webkit-user-select:text;touch-action:auto}
 #profile,#feedback{position:fixed;inset:0;z-index:25;display:flex;align-items:center;justify-content:center;background:var(--scrim);padding:12px}
@@ -309,9 +241,6 @@ textarea{width:100%;font-family:var(--font-ui);font-size:calc(14px * var(--ts));
 #profTabs button,#fbChips button{padding:6px 12px;font-size:calc(14px * var(--ts));min-height:36px}
 #profTabs button[aria-selected="true"],#fbChips button[aria-checked="true"]{background:var(--lamp);color:var(--on-lamp);box-shadow:inset 0 -3px 0 #b8892f}
 #profBody{display:flex;flex-direction:column;gap:10px;overflow-y:auto;touch-action:pan-y}
-.rankBox{background:var(--inset);box-shadow:inset 0 0 0 1px var(--panel-line);border-radius:10px;padding:12px}
-.rankName{font-family:var(--font-display);font-size:calc(34px * var(--ts));color:var(--lamp);line-height:1}
-.rankBar{height:10px;border-radius:5px;background:var(--seam);overflow:hidden;margin:8px 0 4px}.rankBar div{height:100%;background:var(--fill)}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .stat{background:var(--inset);box-shadow:inset 0 0 0 1px var(--panel-line);border-radius:8px;padding:8px 10px}
 .stat b{display:block;font-family:var(--font-display);font-size:calc(26px * var(--ts));font-weight:400;line-height:1.1}
@@ -347,9 +276,6 @@ html.large #hintBtn,html.large #infoBtn{font-size:0;gap:0}
    /* today's total lives on the home screen and map; the play header stays calm */
 #hcWarn{margin:0;color:var(--lamp)}
 #homeFrag{position:absolute;top:max(env(safe-area-inset-top,0px),18px);right:20px;font-size:calc(14px * var(--ts));letter-spacing:3px;color:#d8c8ff;text-shadow:0 0 8px rgba(190,160,255,.8);opacity:.75}
-.durbar{position:relative;height:14px;border-radius:7px;background:var(--inset);box-shadow:inset 0 0 0 1px var(--panel-line);overflow:hidden;margin-top:6px}
-.durbar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#8a6bff,#5fd8ff)}
-.durbar span{position:relative;display:block;text-align:center;font-size:calc(11px * var(--ts));font-weight:700;line-height:14px}
 
 .node.core{width:46px;height:46px;background:radial-gradient(circle,#b9a0ff,#4a2e8a);box-shadow:0 0 18px rgba(190,160,255,.9)}
 
@@ -425,7 +351,6 @@ label.tog input:checked::after{transform:translateX(18px);background:#fff}
 #sheet.pop{width:min(340px,100%);border-radius:16px;padding:22px 20px 20px;gap:16px;text-align:center;animation:popIn .2s cubic-bezier(.2,.9,.3,1.2)}
 @keyframes popIn{from{transform:scale(.92);opacity:0}to{transform:none;opacity:1}}
 #sheet.pop .pauseInfo{align-items:center}
-.pauseInfo .allStars{color:var(--lamp);font-weight:700}
 .pauseBtns{display:flex;justify-content:center;gap:22px;margin-top:4px}
 .pbWrap{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:calc(12px * var(--ts));font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
 .pbtn{width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;padding:0}
@@ -447,15 +372,7 @@ label.tog input:checked::after{transform:translateX(18px);background:#fff}
 #zoneName b{font-size:calc(15px * var(--ts));font-weight:700;color:var(--text);white-space:nowrap}
 #zoneName span:empty{display:none}
 
-/* v2.2.0 (F-10): equipment slots with the anvil on the left, potion slots with the brewing table on the right */
-#dock{gap:4px;padding:6px;justify-content:space-between}
-
-.dockGroup{display:flex;gap:4px}
-
-.wsBtn{width:36px;height:56px;min-height:56px;padding:0;border-radius:4px;background:var(--slot);box-shadow:none;color:var(--lamp);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:calc(8px * var(--ts));font-weight:700;letter-spacing:.5px;flex:none}
-.wsBtn canvas{width:28px;height:28px;image-rendering:pixelated}
-
-@keyframes brewPulse{50%{box-shadow:0 0 0 2px #ff9ab8,0 0 14px rgba(255,154,184,.5)}}
+/* belt slots: locked slots, potion badges over the board, the tray outlined while a potion lasts */
 .tool.locked{background:transparent;box-shadow:inset 0 0 0 1px var(--panel-line);cursor:pointer;color:var(--muted)}
 .tool.locked svg{opacity:.7}
 .tool.potion.empty{box-shadow:inset 0 0 0 1px rgba(255,154,184,.18)}
@@ -468,20 +385,7 @@ label.tog input:checked::after{transform:translateX(18px);background:#fff}
 #potionBadges.both .pBadge span:not(.pips){display:none}
 #tray.guarded .slot{box-shadow:inset 0 0 0 1px #ff9ab8}
 #tray.lucky.guarded .slot{box-shadow:inset 0 0 0 1px #7dff9a,0 0 0 1px #ff9ab8}
-.recipe.ws .big{filter:drop-shadow(0 0 4px rgba(255,207,92,.4))}
-
-.recipe.flash{animation:rowFlash 1.2s ease-out}
-@keyframes rowFlash{0%,40%{box-shadow:0 0 0 2px var(--lamp)}100%{box-shadow:none}}
 .tool.land{animation:land .5s cubic-bezier(.3,1.6,.5,1)}
-
-/* v2.2.1: the dock is two panels, tools (anvil on the left) and potions (brewing table on the right), no outer panel or labels */
-#dock{padding:0;background:none;box-shadow:none;display:block}
-
-#dock .dg{flex:none;display:flex;align-items:center;gap:4px;padding:4px;border-radius:10px;background:var(--panel)}
-#dock .dg.t{box-shadow:inset 0 0 0 1px rgba(255,207,92,.28)}
-#dock .dg.p{box-shadow:inset 0 0 0 1px rgba(255,154,184,.28)}
-#dock .dg.p.off{box-shadow:inset 0 0 0 1px var(--panel-line)}
-#dock .wsBtn{font-size:calc(9px * var(--ts))}
 
 /* v2.3.0: rolling tray. The score stacks over "placements left" so the next piece fits beside the stars. */
 #scoreBox{flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;min-width:0}
@@ -510,7 +414,7 @@ label.tog input:checked::after{transform:translateX(18px);background:#fff}
 .belt .tool.locked.glow::after{content:'+';position:absolute;right:4px;bottom:1px;font-size:calc(16px * var(--ts));font-weight:700;color:var(--lamp);line-height:1}
 .belt .tool.locked.glow svg{opacity:1}
 @keyframes beltGlow{50%{box-shadow:inset 0 0 0 2px rgba(255,207,92,.95),0 0 22px rgba(255,207,92,.65)}}
-#dock{flex:none;padding:0;background:none;box-shadow:none;display:block}
+#dock{flex:none;display:block}   /* holds the belt bar on the board screen */
 #beltBar{height:68px}
 /* the cart bar: a mine cart on rails rolling to the exit; grey until the first star, then it glows and can be tapped */
 #cartBar{flex:none;position:relative;display:block;width:100%;height:36px;min-height:0;padding:0;border-radius:10px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--panel-line);overflow:hidden;cursor:default}

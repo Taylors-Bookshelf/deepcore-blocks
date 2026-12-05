@@ -56,7 +56,7 @@ const TOOLS=[
   {id:'galaxy',  name:'Diamond tools',      short:'Diamond',      cost:{meteorite:22, iron:15, diamond:2}},
 ];
 const toolNeeded=z=>Math.min(z,TOOLS.length-1);
-// Craftable specials (anvil). Never spawn randomly.
+// Craftable specials, made in Craft on the map. Never spawn randomly.
 // Bone is mined only in the Forest; below it, bone comes from Fossils (FOSSIL_BONE), so potions stay scarce
 const FOSSIL_BONE=[4,8];
 // Buried Treasure: [resource, least, most, weight above Granite, weight from Granite down]; deep down gems lean high
