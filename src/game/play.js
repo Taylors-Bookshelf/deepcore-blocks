@@ -12,7 +12,7 @@ function startBoard(idx){
   reached=false; reachScore=0; clearBonus=0; decided=true; clearHint(); closeSheet();   // replays give ore again: the stash is kept for the whole descent
   life.zones[boardDef(idx).zone]=true;
   const att=dayState.attempts=dayState.attempts||{}; att[idx]=(att[idx]||0)+1; saveDay();
-  curDiff=settings.diff||'casual'; curDay=dayState.day; undo=null; hand={}; dealt={}; meterLit=0; dealtN=0; nextPiece=null; dodgeUsed=false; hintsUsed=0; caveSettled=true; level=idx+1; score=0; shown=0; collected={}; shownCol={}; since={}; bigNext=0; grid=emptyGrid(); pieces=null; combo=0; streakDim=false; sinceClear=0; updateStreak(0); over=false; moves=0; busy=false;
+  curDiff=settings.diff||'casual'; curDay=dayState.day; undo=null; hand={}; dealt={}; meterLit=0; dealtN=0; nextPiece=null; nextPiece2=null; dodgeUsed=false; hintsUsed=0; caveSettled=true; level=idx+1; score=0; shown=0; collected={}; shownCol={}; since={}; bigNext=0; grid=emptyGrid(); pieces=null; combo=0; streakDim=false; sinceClear=0; updateStreak(0); over=false; moves=0; busy=false;
   prefill();
   updateStash(); $('over').hidden=true; buildScoreRow(); updateHUD(); dealSet(); drawTray(); showBanner(); saveBoard();
   if(tut.active) setTimeout(()=>{ if(tut.active&&curScreen==='game') tutorStart(); },2300);
@@ -59,7 +59,7 @@ function specialHit(m,r,c,ctx){
   const M=MATS[m], sp={m,r,c,title:M.name,sub:'',pts:0};
   if(m==='treasure'||m==='fossil'){ const h=specialHaul(m,levelDef(level).zone); credit(ctx,h.k,h.n); hand[h.k]=(hand[h.k]||0)+h.n;
     sp.res=h.k; sp.n=h.n; sp.pts=0; sp.sub=`+${h.n} ${DROPS[h.k][0]}`; }   // random specials: resources, no points
-  if(m==='sledgehammer'){ sp.pts=SCORE.special.sledgehammer; sp.sub=`Board shaken up · +${sp.pts}`; }
+  if(m==='sledgehammer'){ sp.pts=0; sp.sub='Board shaken up'; }
   score+=sp.pts; burst(r,c,m,18); grid[r][c]=null;
   return sp;
 }
@@ -89,7 +89,7 @@ async function detonate(r,c,hit){
   return count;
 }
 // All Clear: a flat bonus on top of the clear's own points (SCORE.allClear)
-const allClearBonus=()=>SCORE.allClear;
+const allClearBonus=()=>DeepcoreData.allClearBonus(levelDef(level).starAt);   // 3.0.0 (I-57): 5% of the board's 3-star line
 let boardFlash=null;
 // how special was that placement? counts the spots that keep the rest of the tray playable
 function rateMove(i,r0,c0){
@@ -134,7 +134,7 @@ async function place(i,r0,c0){
   skipFlag=false; $('skipHint').hidden=true;
   const p=pieces[i];
   const rating=rateMove(i,r0,c0);
-  undo=JSON.parse(JSON.stringify({grid,pieces,nextPiece,score,combo,streakDim,sinceClear,collected,hand,since,bigNext,moves,dealt,dealtN})); midPlace=true;
+  undo=JSON.parse(JSON.stringify({grid,pieces,nextPiece,nextPiece2,score,combo,streakDim,sinceClear,collected,hand,since,bigNext,moves,dealt,dealtN})); midPlace=true;
   p.cells.forEach(([r,c],k)=>grid[r0+r][c0+c]=p.mats[k]);
   score+=SCORE.block*p.cells.length; pieces[i]=null; SND.place(); moves++;
   if(rating){ const B=boardC.getBoundingClientRect(); floatText(B.left+(c0+p.w/2)*cell,B.top+(r0+p.h/2)*cell,rating.word,rating.col); SND.praise(); }
@@ -168,9 +168,9 @@ async function place(i,r0,c0){
     updateStreak(combo,true,emptied||n>1);
     if(blasts.length){
       life.seen.blast=true; let count=0; for(const [r,c] of blasts) if(grid[r][c]==='blast') count+=await detonate(r,c,hit);
-      const pts=SCORE.special.blast*count; score+=pts; A.track('special_triggered',{m:'blast',count});
+      A.track('special_triggered',{m:'blast',count});
       await skippable(REDUCE?100:350);
-      showSkip(); await skippable(playSplash(count>1?`Blast Charge ×${count}`:'Blast Charge',`+${pts}`,'blast'));
+      showSkip(); await skippable(playSplash(count>1?`Blast Charge ×${count}`:'Blast Charge','Mined the blocks around it','blast'));
     }
     for(const sp of hit){
       A.track('special_triggered',{m:sp.m,pts:sp.pts,res:sp.res||null,n:sp.n||0});
@@ -184,13 +184,30 @@ async function place(i,r0,c0){
   } else {   // v2.8.0: a placement that clears nothing dims a streak of 2+ once (the grace); a second one in a row ends it
     sinceClear++; const had=combo; ({st:combo,dim:streakDim}=stepStreak(combo,streakDim,0));
     if(had>=2&&!combo) SND.lost(); else if(streakDim) SND.dim(); updateStreak(combo,false); }
+  if(grav>0&&Math.random()<GRAVITY_CHANCE) await gravityCollapse(p,r0,c0);
   busy=false; midPlace=false; $('skipHint').hidden=true; skipFlag=false;
   // the rolling tray: the emptied slot takes the next piece and a new next piece is dealt; the third star ends the board (F-14)
-  pieces[i]=nextPiece; nextPiece=dealOne(); if(pieces[i]) dropIn(i);
+  // with a Potion of Sight the piece after next was dealt already; it moves up, and a new one is dealt behind it while Sight lasts
+  pieces[i]=nextPiece; if(nextPiece2){ nextPiece=nextPiece2; nextPiece2=null; } else nextPiece=dealOne(); dealAhead(); if(pieces[i]) dropIn(i);
   if(starAt().length&&starsNow()>=3){ tickPotions(); drawTray(); updateHUD(); tutorAfterPlace(n); reachTarget(); return; }
   updateHUD(); drawTray(); clearHint(); updateHintBtn(); tutorAfterPlace(n);
   if(pieces.every(q=>!q||!canPlaceAnywhere(q))){ gameOver(); saveBoard(); saveProfile(); return; }   // a protected cave-in is undone before the potion ticks
   tickPotions(); saveBoard(); saveProfile();
+}
+// Potion of Gravity (3.0.0, F-24): the piece just placed and every block touching it (by an edge) are mined at once. No points, as for
+// every special (topic 5); what it mines goes into the haul, Fossils and Treasure pay out, a Blast Charge goes off.
+async function gravityCollapse(p,r0,c0){
+  const hit=new Set(); p.cells.forEach(([r,c])=>{ const R=r0+r, C=c0+c;
+    [[0,0],[1,0],[-1,0],[0,1],[0,-1]].forEach(([a,b])=>{ const y=R+a, x=C+b; if(y>=0&&x>=0&&y<N&&x<N&&grid[y][x]) hit.add(y*N+x); }); });
+  if(!hit.size) return;
+  busy=true; const ctx=mineCtx(), sp=[], blasts=[];
+  hit.forEach(k=>{ const r=Math.floor(k/N), c=k%N, m=grid[r][c]; if(m==='blast'){ blasts.push([r,c]); return; }
+    if(MATS[m].kind==='special'){ sp.push(specialHit(m,r,c,ctx)); return; } mineCell(r,c,ctx); });
+  flushCtx(ctx); SND.drill(); shake(false); showCombo('Gravity!'); A.track('gravity_collapse',{idx:level-1,cells:hit.size});
+  for(const [r,c] of blasts) if(grid[r][c]==='blast') await detonate(r,c,sp);
+  for(const s of sp){ showSkip(); await skippable(playSpecial(s)); }
+  await skippable(REDUCE?150:450);
+  if(grid.every(row=>row.every(v=>!v))){ const ac=allClearBonus(); score+=ac; bigNext=3; showSkip(); playAllClear(ac); await skippable(REDUCE?600:1300); }
 }
 // Placing every piece of the board's last deal ends it (v2.0.4). Its stars come from its points against the layer's star lines.
 // The results sheet offers CONTINUE (bank the haul, the points and the stars) or RETRY, a clean restart: this run's ore, points

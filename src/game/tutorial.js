@@ -51,7 +51,7 @@ function boardTour(){
     {group:'SCORING',sel:'#boardWell',text:'Clear 2, 3 or 4 lines with one piece for a combo, and clear on back-to-back placements for a streak. That is how you reach three stars.'},
     {group:'HAULING',sel:'#stash',text:'Ore and gems you mine are your haul: the green +numbers. They pay for tools and items in Craft.'},
     {group:'HAULING',sel:'#cartBar',text:'Once you have a star the mine cart lights up: tap it to haul out and keep everything. Keep mining for more stars, but the longer a board runs, the trickier the pieces get. If the cave caves in, you lose the board and its haul.'},
-    {group:'YOUR BELT',sel:'#dock',text:'Your belt: the items you crafted ride here. Drag a Star Drill to an edge of the board, a Blast Charge onto it, or a Sledgehammer to reshuffle it. Tap a potion to drink it.'},
+    {group:'YOUR BELT',sel:'#dock',text:'Your belt: the items you crafted ride here. Drag a Star Drill to an edge of the board, a Blast Charge or Matter Extractor onto it, or a Sledgehammer onto a column. Tap a potion to drink it.'},
     {group:'HELP',sel:'#hintBtn',text:'Stuck? Hint shows a good move for 5 coal (more for a second or third on the same board). The Guide next to it explains everything, and can replay this tutorial.'},
     {group:'YOUR TURN',sel:null,text:'That\'s it! Score your first star, then tap the mine cart to haul out.',next:'Let\'s go'},
   ],skipped=>tutorFinish(skipped));

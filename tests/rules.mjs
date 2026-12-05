@@ -48,10 +48,10 @@ check(lucky >= normal * 1.1, `Potion of Luck sets offer bigger clears (average $
 
 // ---- recipes and economy tables ----
 const rc = Object.fromEntries(D.RECIPES.map(r => [r.m, r.cost]));
-check(rc.rescue.ruby === 20 && rc.rescue.emerald === 1 && rc.rescue.bone === 4 && Object.keys(rc.rescue).length === 3, 'Potion of Protection costs 20 ruby + 1 emerald + 4 bone');
-check(rc.luck && rc.luck.ruby === 12 && rc.luck.bone === 4 && Object.keys(rc.luck).length === 2, 'Potion of Luck costs 12 ruby + 4 bone (no diamond)');
-check(D.ZONES.every((z, i) => i === 0 || !z.ores.includes('bone')), 'bone is mined only in the Forest');
-{ const n = new Set(); for (let k = 0; k < 400; k++) { const h = D.specialHaul('fossil', 3); if (h.k !== 'bone' || h.pts !== 0) n.add('bad'); n.add(h.n); } check(!n.has('bad') && [4, 5, 6, 7, 8].every(v => n.has(v)) && n.size === 5, `a Fossil gives 4 to 8 bone and no points at any depth (${[...n].sort()})`); }
+check(rc.rescue.bone === 6 && rc.rescue.copper === 5 && Object.keys(rc.rescue).length === 2, 'Potion of Protection costs 6 bone + 5 copper (3.0.0, the Resources tab)');
+check(rc.luck && rc.luck.bone === 6 && rc.luck.iron === 3 && rc.luck.gold === 2 && rc.luck.ruby === 2 && rc.sight && rc.gravity && rc.gravity.prismore && rc.extractor, 'Potion of Fortune costs 6 bone, 3 iron, 2 gold, 2 ruby; Sight, Gravity (with prism ore) and the Matter Extractor are craftable (3.0.0)');
+check(D.ZONES.every((z, i) => i <= 1 || !z.ores.includes('bone')) && D.ZONES[1].ores.includes('bone'), 'bone is mined in the Forest and Limestone only (3.0.0); deeper it comes from Fossils');
+{ const n = new Set(); for (let k = 0; k < 400; k++) { const h = D.specialHaul('fossil', 3); if (h.k !== 'bone' || h.pts !== 0) n.add('bad'); n.add(h.n); } check(!n.has('bad') && [6, 7, 8, 9, 10].every(v => n.has(v)) && n.size === 5, `a Fossil gives 6 to 10 bone and no points at any depth (3.0.0) (${[...n].sort()})`); }
 check(!D.RECIPES.some(r => r.cost.lapis || r.cost.quartz) && !D.ORES.lapis && !D.ORES.quartz, 'lapis and quartz are gone');
 check(D.STASH_KEYS[0] === 'wood', 'wood is a stash resource');
 check(Object.keys(D.SPECIAL_MIX).join() === 'fossil,treasure', 'the random specials are Fossil and Buried Treasure (the Geode is gone)');

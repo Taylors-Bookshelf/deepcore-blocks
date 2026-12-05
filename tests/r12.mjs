@@ -92,7 +92,7 @@ await page.evaluate(() => { document.getElementById('nodeCard').hidden = true; }
 
 // ---- B-27, B-29: Craft and the Guide ----
 await page.evaluate(() => { dayState.tool = 1; dayState.wk = {}; bank = { ruby: 0 }; }); await T('openCraft'); await page.waitForTimeout(300);
-check(await page.evaluate(() => { const tc = tcost(2); const row = document.querySelector('#craftBody .ci[data-id="table"]'); return !!row && (!Object.keys(WORKSHOP.table.cost).some(k => tc[k]) || !!row.querySelector('.tooluse')); }), 'the brewing table underlines costs the next tools also need');
+check(await page.evaluate(() => { const tc = tcost(2); const row = document.querySelector('#craftBody .ci[data-id="table"]'); return !!row && (!Object.keys(WORKSHOP.table.cost).some(k => tc[k]) || /Slows Copper tools/.test(row.textContent)); }), 'the brewing table says when it slows the next tools (3.0.0: a tag, not underlines)');
 await page.evaluate(() => { document.getElementById('craftClose').click(); });
 check(await page.evaluate(() => Object.keys(INFO_TABS).some(k => { renderInfo(k); return /Opens with 24 stars this run/.test(document.getElementById('info').textContent); })), 'the Guide says belt slot 2 opens with 24 stars (it showed an empty cost)');
 

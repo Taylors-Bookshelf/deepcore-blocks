@@ -5,10 +5,10 @@ const lsGet=k=>{ try{ return JSON.parse(localStorage.getItem(k)||'null'); }catch
 let noSave=false;   // set just before a reload that has rewritten the saved data (restore / reset), so the closing page cannot overwrite it
 const lsSet=(k,v)=>{ if(noSave) return; try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} };
 const lsDel=k=>{ try{ localStorage.removeItem(k); }catch(e){} };
-function saveProfile(){ lsSet(K_PROFILE,{bank,belt:specials,fragments,luck,luckLive,prot,protLive}); saveLife(); }
+function saveProfile(){ lsSet(K_PROFILE,{bank,belt:specials,fragments,luck,luckLive,prot,protLive,sight,grav}); saveLife(); }
 function loadProfile(){ const p=lsGet(K_PROFILE); if(p){ bank=p.bank||{}; specials=Array.isArray(p.belt)?p.belt.slice():Array.isArray(p.specials)?p.specials.filter(m=>RECIPES.some(r=>r.m===m)).sort((x,y)=>(kindOf(x)==='equip'?0:1)-(kindOf(y)==='equip'?0:1)):[];
     // (above: before 2.4.0 the belt was a list, equipment first) v2.9.1 (B-10): this line was swallowed by that comment from 2.4.0 to 2.9.0
-    fragments=Math.min(5,p.fragments||0); luck=p.luck||0; luckLive=!!p.luckLive; prot=p.prot||0; protLive=!!p.protLive;
+    fragments=Math.min(5,p.fragments||0); luck=p.luck||0; luckLive=!!p.luckLive; prot=p.prot||0; protLive=!!p.protLive; sight=p.sight||0; grav=p.grav||0;
     // lapis and quartz were retired: swap any held for copper so nothing is lost
     ['lapis','quartz'].forEach(k=>{ if(bank[k]){ bank.copper=(bank.copper||0)+bank[k]; } delete bank[k]; }); } }
 function saveDay(){ lsSet(K_DAY,dayState); }
@@ -37,7 +37,7 @@ function checkDay(){
   { const m=modifierFor(today); if(m) life.twists[m.id]=true; }   // v2.9.0: most days have no boost
 }
 function saveBoard(){ if(!pieces) return;
-  const s={seed:dayState.seed,day:curDay||dayState.day,idx:level-1,reached,reachScore,clearBonus,decided,grid,pieces,nextPiece,score,combo,streakDim,sinceClear,collected,hand,since,bigNext,moves,over,undo,dealt,dealtN,dodgeUsed,hintsUsed,diff:curDiff};
+  const s={seed:dayState.seed,day:curDay||dayState.day,idx:level-1,reached,reachScore,clearBonus,decided,grid,pieces,nextPiece,nextPiece2,score,combo,streakDim,sinceClear,collected,hand,since,bigNext,moves,over,undo,dealt,dealtN,dodgeUsed,hintsUsed,diff:curDiff};
   if(midPlace&&undo) Object.assign(s,JSON.parse(JSON.stringify(undo)),{undo:null});   // never a half-played placement (B-20)
   lsSet(K_BOARD,s); saveProfile(); }
 function clearBoardSave(){ lsDel(K_BOARD); }
@@ -51,7 +51,7 @@ const okMat=m=>MATS[m]?m:(m==='cinnabar'?'ruby':m==='jackhammer'?'sledgehammer':
 function restoreBoard(b){
   curDiff=b.diff||'casual'; curDay=b.day||dayState.day; level=b.idx+1; ({grid,pieces,score,combo,sinceClear,collected}=b); streakDim=!!b.streakDim; updateStreak(combo,false);
   grid=grid.map(row=>row.map(m=>m&&okMat(m))); pieces=pieces.map(p=>p&&{...p,mats:p.mats.map(okMat)});
-  hand=b.hand||{}; reached=!!b.reached; reachScore=b.reachScore||0; clearBonus=b.clearBonus||0; decided=b.decided!==false; clearHint(); since=b.since||{}; bigNext=+b.bigNext||0; moves=b.moves||0; over=!!b.over; undo=b.undo||null; dealt=b.dealt||{}; dealtN=b.dealtN||0; dodgeUsed=!!b.dodgeUsed; hintsUsed=+b.hintsUsed||0; caveSettled=true; nextPiece=b.nextPiece?{...b.nextPiece,mats:b.nextPiece.mats.map(okMat)}:null; if(!nextPiece&&!over&&!reached) nextPiece=dealOne();   // a pre-2.3.0 save gets its next piece now
+  hand=b.hand||{}; reached=!!b.reached; reachScore=b.reachScore||0; clearBonus=b.clearBonus||0; decided=b.decided!==false; clearHint(); since=b.since||{}; bigNext=+b.bigNext||0; moves=b.moves||0; over=!!b.over; undo=b.undo||null; dealt=b.dealt||{}; dealtN=b.dealtN||0; dodgeUsed=!!b.dodgeUsed; hintsUsed=+b.hintsUsed||0; caveSettled=true; nextPiece=b.nextPiece?{...b.nextPiece,mats:b.nextPiece.mats.map(okMat)}:null; nextPiece2=b.nextPiece2?{...b.nextPiece2,mats:b.nextPiece2.mats.map(okMat)}:null; if(!nextPiece&&!over&&!reached) nextPiece=dealOne();   // a pre-2.3.0 save gets its next piece now
   // a board saved by 2.9.3 or earlier in the middle of a placement has a tray slot empty for good (B-20): the NEXT piece fills it
   if(!over&&!reached) pieces.forEach((p,j)=>{ if(!p&&nextPiece){ pieces[j]=nextPiece; nextPiece=dealOne(); } }); midPlace=false;
   shownCol={...collected}; shown=score; busy=false;

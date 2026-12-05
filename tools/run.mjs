@@ -41,9 +41,9 @@ for (let run = 0; run < RUNS; run++) {
       // the workshop first, then specials, only with what is left after the next tool
       for (const w of Object.values(D.WORKSHOP || {})) { if (ws[w.id] || (w.needs && !ws[w.needs]) || !afford(bank, w.cost) || (w.stars && runStars < w.stars)) continue; const after = { ...bank }; pay(after, w.cost); if (cost && !afford(after, cost)) continue;
         pay(bank, w.cost); ws[w.id] = 1; S.built[w.id] = (S.built[w.id] || 0) + 1; S.builtDay[w.id] = (S.builtDay[w.id] || 0) + day; }
-      // the belt (v2.4.0): 1 slot to start, 2 and 3 unlocked; potions need the brewing table
+      // the belt (v2.4.0): 1 slot to start, 2 and 3 unlocked; equipment needs the Workbench (3.0.0), potions the brewing table
       const cap = 1 + (ws.belt2 ? 1 : 0) + (ws.belt3 ? 1 : 0);
-      for (const rc of D.RECIPES) { if (owned[rc.m] || Object.keys(owned).length >= cap || (rc.kind === 'potion' && !ws.table) || !afford(bank, rc.cost)) continue; const after = { ...bank }; pay(after, rc.cost); if (cost && !afford(after, cost)) continue; pay(bank, rc.cost); owned[rc.m] = 1; S.crafted[rc.m] = (S.crafted[rc.m] || 0) + 1; }
+      for (const rc of D.RECIPES) { if (owned[rc.m] || Object.keys(owned).length >= cap || (rc.kind === 'potion' ? !ws.table : !ws.bench) || !afford(bank, rc.cost)) continue; const after = { ...bank }; pay(after, rc.cost); if (cost && !afford(after, cost)) continue; pay(bank, rc.cost); owned[rc.m] = 1; S.crafted[rc.m] = (S.crafted[rc.m] || 0) + 1; }
       Object.keys(owned).forEach(k => { if (Math.random() < .3) delete owned[k]; });   // specials get used now and then
     }
     const cost = nextCost(z);

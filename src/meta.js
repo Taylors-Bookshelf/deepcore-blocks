@@ -75,7 +75,7 @@ const LOG=[
   ...[['ruby','Ruby'],['emerald','Emerald'],['diamond','Diamond']].map(([id,name])=>({id,name,group:'Gems',kind:'mined'})),
   {id:'tool_branch',name:'Branch tools',group:'Tools forged',kind:'start'},   // v2.9.1 (B-11): every run starts with them
   ...[['tool_bone','Bone tools'],['tool_copper','Copper tools'],['tool_iron','Iron tools'],['tool_steel','Steel tools'],['tool_galaxy','Diamond tools']].map(([id,name])=>({id,name,group:'Tools forged',kind:'seen'})),
-  ...[['fossil','Fossil'],['treasure','Buried Treasure'],['drill','Star Drill'],['blast','Blast Charge'],['sledgehammer','Sledgehammer'],['rescue','Potion of Protection'],['luck','Potion of Luck']].map(([id,name])=>({id,name,group:'Specials',kind:'seen'})),
+  ...[['fossil','Fossil'],['treasure','Buried Treasure'],['drill','Star Drill'],['blast','Blast Charge'],['sledgehammer','Sledgehammer'],['extractor','Matter Extractor'],['rescue','Potion of Protection'],['luck','Potion of Fortune'],['sight','Potion of Sight'],['gravity','Potion of Gravity']].map(([id,name])=>({id,name,group:'Specials',kind:'seen'})),
   ...D.ZONES.map((z,i)=>({id:String(i),name:z.name,group:'Zones reached',kind:'zones'})),
   ...D.MODIFIERS.map(m=>({id:m.id,name:m.name,group:'Daily twists',kind:'twists'})),
 ];

@@ -43,18 +43,22 @@ const MATS = {
   diamond: {kind:'gem', cut:'brilliant', ore:'#7fe8ff', hi:'#ffffff', facets:{X:'#0e3446',L:'#ffffff',H:'#c2f4ff',M:'#5cc8ee',D:'#2a86b8'}, drop:'diamond'},
   emerald: {kind:'gem', cut:'step', ore:'#22c25a', hi:'#b6ffc9', facets:{X:'#05301a',L:'#c8ffd6',H:'#4fe07f',M:'#17a64a',D:'#0a6a2c'}, drop:'emerald'},
   // special blocks — ultra-rare, Medium and up; trigger when their line clears
-  blast:   {kind:'special', gen:'blast',    drop:null, name:'Blast Charge',    pts:0},   // points: SCORE.special
+  blast:   {kind:'special', gen:'blast',    drop:null, name:'Blast Charge',    pts:0},   // crafted specials score no points (3.0.0)
   fossil:  {kind:'special', gen:'fossil',   drop:null, name:'Fossil',          pts:0},   // random specials pay resources only
   treasure:{kind:'special', gen:'treasure', drop:null, name:'Buried treasure', pts:0},
-  sledgehammer:{kind:'special', gen:'sledgehammer', drop:null, name:'Sledgehammer', pts:0},   // points: SCORE.special
+  sledgehammer:{kind:'special', gen:'sledgehammer', drop:null, name:'Sledgehammer', pts:0},
   drill:{kind:'special', gen:'drill', drop:null, name:'Star Drill', pts:0},   // F-16: crafted only, dragged to an edge of the board (never on the board itself)
   rescue:{kind:'potion', gen:'rescue', drop:null, name:'Potion of Protection', pts:0},
-  luck:{kind:'potion', gen:'luck', drop:null, name:'Potion of Luck', pts:0},
+  luck:{kind:'potion', gen:'luck', drop:null, name:'Potion of Fortune', pts:0},   // the Potion of Luck until 3.0.0 (the id stays for saves)
+  // 3.0.0 (F-24): new specials, crafted only
+  extractor:{kind:'special', gen:'extractor', drop:null, name:'Matter Extractor', pts:0},
+  sight:{kind:'potion', gen:'sight', drop:null, name:'Potion of Sight', pts:0},
+  gravity:{kind:'potion', gen:'gravity', drop:null, name:'Potion of Gravity', pts:0},
 };
 const FX = {
   grass:['#5e9c37','#6a4b35'], dirt:['#79573d','#5b402d'], sand:['#ddd2a3','#cbbf8d'], log:['#5a4427','#3b2b17'],
   stone:['#7c7c7c','#656565'], granite:['#a4979b','#8c7f84'], deep:['#4a4a51','#36363d'], obsidian:['#5a5f6e','#8a90a2'], ember:['#88312e','#561818'], crust:['#ffb04a','#5a1a0a'],
-  blast:['#ffd23f','#ff6a1f'], fossil:['#fbf3dc','#c6a066'], treasure:['#ffe36a','#f5c93c'], sledgehammer:['#ffd23f','#9fb4cc'], drill:['#e8ecf2','#9aa0aa'], rescue:['#ff6a9a','#ffd0e0'], luck:['#7dff9a','#ffe36a'],
+  blast:['#ffd23f','#ff6a1f'], fossil:['#fbf3dc','#c6a066'], treasure:['#ffe36a','#f5c93c'], sledgehammer:['#ffd23f','#9fb4cc'], drill:['#e8ecf2','#9aa0aa'], rescue:['#ff6a9a','#ffd0e0'], extractor:['#ff5a4a','#e8ecf2'], sight:['#b58cff','#efe2ff'], gravity:['#4a7cff','#c8d8ff'], luck:['#7dff9a','#ffe36a'],
 };
 Object.entries(MATS).forEach(([k,m])=>{ if(!FX[k]) FX[k]=[m.ore,m.hi]; });
 
@@ -232,6 +236,31 @@ function makeTex(key, seedN, rock, ov){
       [[7,8],[8,8],[6,9],[9,9],[7,10],[8,10]].forEach(([a,b])=>px(a,b,hex('#1a7a3c'))); px(7,9,hex('#ffe36a')); px(8,9,hex('#ffe36a')); px(7,11,hex('#1a7a3c'));
       px(5,8,hex('#ffffff')); px(5,9,hex('#ffffff')); px(6,7,hex('#ffffff'));
       [[2,3],[13,4]].forEach(([a,b])=>{ px(a,b,hex('#ffffff')); px(a+1,b,hex('#ffe36a')); px(a-1,b,hex('#ffe36a')); px(a,b+1,hex('#ffe36a')); px(a,b-1,hex('#ffe36a')); });
+      break; }
+    case 'sight': case 'gravity': {
+      // round flask like the other potions: violet with an open eye (Sight), deep blue with a falling stone (Gravity)
+      const S=gen==='sight', bg=(S?['#160f22','#1b1329','#211731']:['#0d1424','#10192c','#141f35']).map(hex);
+      if(!ov) for(let j=0;j<T;j++)for(let i=0;i<T;i++) px(i,j,bg[Math.floor(r()*3)]);
+      for(let i=6;i<10;i++){ px(i,1,hex('#a8743c')); px(i,2,hex('#7a4f24')); }
+      for(let j=3;j<6;j++){ px(6,j,hex('#cfe6ee')); px(9,j,hex('#8fb0bc')); px(7,j,hex('#e8f6fb')); px(8,j,hex('#bcd8e2')); }
+      const L=S?['#3a2a52','#d8c2ff','#9a6cff','#b58cff']:['#1c2a4a','#aac4ff','#2f5fe0','#4a7cff'];
+      for(let j=5;j<15;j++) for(let i=2;i<14;i++){ const d=Math.hypot(i-7.5,j-9.5); if(d>5.6) continue;
+        px(i,j,hex(d>4.9?'#cfe6ee':j<8?L[0]:(d<2.4?L[1]:(i+j)%5===0?L[2]:L[3]))); }
+      if(S){ [[6,9],[7,8],[8,8],[9,9],[7,10],[8,10]].forEach(([a,b])=>px(a,b,hex('#ffffff'))); px(7,9,hex('#2a1a44')); px(8,9,hex('#2a1a44')); }
+      else { [[7,8],[8,8],[6,9],[7,9],[8,9],[9,9],[7,10],[8,10]].forEach(([a,b])=>px(a,b,hex(b===8?'#c8ccd4':'#7e848e'))); px(7,12,hex('#e8ecf2')); px(8,12,hex('#e8ecf2')); px(7,13,hex('#aac4ff')); }
+      px(5,8,hex('#ffffff')); px(5,9,hex('#ffffff')); px(6,7,hex('#ffffff'));
+      const tw=S?'#e2d0ff':'#c8d8ff'; [[2,3],[13,4]].forEach(([a,b])=>{ px(a,b,hex('#ffffff')); px(a+1,b,hex(tw)); px(a-1,b,hex(tw)); px(a,b+1,hex(tw)); px(a,b-1,hex(tw)); });
+      break; }
+    case 'extractor': {
+      // a horseshoe magnet with steel tips, pulling two bits of ore toward it
+      const bg=['#121826','#172033','#1c2740'].map(hex);
+      if(!ov) for(let j=0;j<T;j++)for(let i=0;i<T;i++) px(i,j,bg[Math.floor(r()*3)]);
+      for(let j=2;j<14;j++) for(let i=2;i<14;i++){ const d=Math.hypot(i-7.5,j-7.5); const top=j<=7;
+        if(top&&d>=3.2&&d<=5.6) px(i,j,hex(d>5?'#7a1a14':d<3.7?'#ff8a7a':'#e2382a'));
+        if(!top&&((i>=2&&i<=4)||(i>=11&&i<=13))&&j<=11) px(i,j,hex(i===2||i===11?'#ff8a7a':i===4||i===13?'#7a1a14':'#e2382a')); }
+      for(let i=2;i<5;i++){ px(i,12,hex('#e8ecf2')); px(i,13,hex('#9aa0aa')); } for(let i=11;i<14;i++){ px(i,12,hex('#e8ecf2')); px(i,13,hex('#9aa0aa')); }
+      px(6,13,hex('#ffd23f')); px(7,14,hex('#ffb23a')); px(9,14,hex('#7fe8ff')); px(10,13,hex('#ffffff'));
+      [[6,11],[9,11]].forEach(([a,b])=>px(a,b,hex('#fff6b8')));
       break; }
     case 'treasure': {
       // half-open chest spilling gold light

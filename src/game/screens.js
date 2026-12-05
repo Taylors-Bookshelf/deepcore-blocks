@@ -9,6 +9,15 @@ function show(which){
   if(which==='game'){ layout(); drawTray(); ensureLoop(); }
 }
 function homeView(v){ ['homeMain','homeSettings'].forEach(id=>$(id).hidden = id!==v); $('home').classList.toggle('sub',v!=='homeMain'); }
+// 3.0.0 (F-25): five sockets for core fragments at the top of home, the filled ones glowing. Each fragment held adds 3% ore and gems
+// on every board (FRAG_BONUS in data.js, up to +15%), on top of the day's boost. A tap says what a socket is.
+function fillFragments(){ const box=$('homeFrag'); box.innerHTML=''; const pct=Math.round(DeepcoreData.FRAG_BONUS*100);
+  for(let k=0;k<DeepcoreData.FRAG_MAX;k++){ const on=k<fragments, b=document.createElement('button'); b.type='button'; b.className='sock'+(on?' on':''); b.textContent='✦';
+    b.setAttribute('aria-label',on?`Core fragment ${k+1}`:'Empty fragment socket');
+    b.onclick=()=>say(on?'Core fragment':'An empty socket',on?`You brought this back from the Ancient Core. Each fragment adds ${pct}% ore and gems on every board. You hold ${fragments}: +${fragments*pct}%.`+(fragments>=DeepcoreData.FRAG_MAX?' All five: Legendary!':'')
+      :`Reach the Ancient Core to bring back a core fragment. Each one adds ${pct}% ore and gems on every board, up to five.`);
+    box.append(b); }
+  box.title=fragments>=DeepcoreData.FRAG_MAX?'Legendary':''; }
 function showHome(){
   if(curScreen==='game') saveBoard();
   checkDay(); homeView('homeMain'); fillHome(); show('home'); showInstallHintIfDue();
@@ -19,7 +28,7 @@ function fillHome(){
   $('mapBtn').textContent=sb?'Map':'Play'; $('mapBtn').classList.toggle('go',!sb);
   $('hcWarn').hidden=!(dayState.lastClear&&dayState.lastClear!==dayState.day);
   { const m=modifierFor(dayState.day), t=$('homeTwist'); t.hidden=!m; t.textContent=m?`Today: ${m.name}. ${m.desc}`:''; }   // the daily twist (shown here and on each board's card since 2.4.0)
-  $('homeFrag').textContent='✦'.repeat(fragments); $('homeFrag').hidden=!fragments; $('homeFrag').title=fragments>=5?'Legendary':'';
+  fillFragments();
 }
 // the Pacific day can end while the app sits open on the home or map screen: refresh into the new day
 function refreshIfNewDay(){

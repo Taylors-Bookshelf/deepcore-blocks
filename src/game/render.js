@@ -94,6 +94,10 @@ function render(now){
     else if(spAim.m==='drill'){ bx.fillStyle=`rgba(255,226,140,${.3*pu3})`; const row=spAim.line==='row', k=spAim.k;
       for(let j=0;j<N;j++) bx.fillRect((row?j:k)*cell,(row?k:j)*cell,bs,bs);
       bx.strokeStyle=`rgba(255,226,140,${pu3})`; bx.lineWidth=Math.max(2,cell*.06); bx.strokeRect(row?0:k*cell,row?k*cell:0,row?N*cell-SEAM:bs,row?bs:N*cell-SEAM); }
+    else if(spAim.m==='sledgehammer'){ const band=hammerBand(spAim.c), c0=band[0][1]; bx.fillStyle=`rgba(255,210,63,${.22*pu3})`;
+      band.forEach(([y,x])=>bx.fillRect(x*cell,y*cell,bs,bs)); bx.strokeStyle=`rgba(255,210,63,${pu3})`; bx.lineWidth=Math.max(2,cell*.06); bx.strokeRect(c0*cell,0,3*cell-SEAM,N*cell-SEAM); }
+    else if(spAim.m==='extractor'){ const cl=extractorCluster(spAim.r,spAim.c); bx.fillStyle=`rgba(255,90,74,${.3*pu3})`;
+      cl.forEach(([y,x])=>bx.fillRect(x*cell,y*cell,bs,bs)); bx.strokeStyle=`rgba(255,138,122,${pu3})`; bx.lineWidth=Math.max(2,cell*.06); cl.forEach(([y,x])=>bx.strokeRect(x*cell,y*cell,bs,bs)); }
     else bx.fillRect(0,0,N*cell-SEAM,N*cell-SEAM); }
   if(hintInfo&&pieces&&pieces[hintInfo.i]){ const hp=pieces[hintInfo.i], pu2=.6+.4*Math.sin(now/180);
     bx.fillStyle=`rgba(255,207,92,${.2*pu2})`; hp.cells.forEach(([r,c])=>bx.fillRect((hintInfo.c0+c)*cell,(hintInfo.r0+r)*cell,bs,bs));

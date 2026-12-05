@@ -5,7 +5,8 @@ cfg.bot = 'mid'; const RUNS = 24;
 const [what, zs] = process.argv.slice(2), zi = +zs;
 const picks = zi => { const n = D.ZONES[zi].boards; return [...new Set([0, Math.floor(n / 3), Math.floor(2 * n / 3), n - 1])]; };
 if (what === 'tries') {   // average tries per board for the typical player
-  let wins = 0, total = 0; for (const j of picks(zi)) for (let k = 0; k < RUNS; k++) { total++; if (runBoard(zi, j, 777 + zi * 1000 + j * 100 + k).win) wins++; }
+  // 3.0.0: every board of the layer equally (the star lines are set that way, tools/experiments/tune3.mjs), 16 tries each
+  let wins = 0, total = 0; const n = D.ZONES[zi].boards; for (let k = 0; k < n * 16; k++) { total++; if (runBoard(zi, k % n, 777 + zi * 1000 + k * 101).win) wins++; }
   console.log(JSON.stringify({ what, zi, tries: total / Math.max(1, wins) }));
 } else {   // what a layer's 8 boards haul, each retried until won (up to 8 tries), over 12 passes
   const got = {}; let runs = 0;

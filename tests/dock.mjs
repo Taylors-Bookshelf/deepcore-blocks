@@ -20,13 +20,18 @@ check(await page.evaluate(() => !!document.querySelector('#mapBelt #mapCraft')),
 await page.click('#mapCraft'); await page.waitForTimeout(300);
 check((await slots('#craftBeltSlots')).join() === 'empty,glow,locked', 'in Craft, the next locked slot glows to invite a tap');
 const rows = await page.$$eval('#craftBody .ci', e => e.map(x => x.dataset.id));
-check(rows.join() === 'drill,blast,sledgehammer,table,rescue,luck' && (await page.$$('.toolrow .tt')).length === 6, `Craft lists the tools row, equipment, the brewing table and potions (${rows})`);
+check(rows.join() === 'bench,table,drill,blast,sledgehammer,extractor' && (await page.$$('.toolrow .tt')).length === 6, `Craft lists the tools row, the Workbench and Brewing table, then the equipment section (3.0.0) (${rows})`);
+check(await page.evaluate(() => document.querySelectorAll('#craftBody .csec').length === 2 && document.querySelector('.csec[data-sec="potion"]').classList.contains('locked')), 'equipment and potions are two sections; potions say they need the Brewing table');
+await row('drill'); check(await yes() === 'Build the Workbench first', 'equipment needs the Workbench (3.0.0)');
+await row('bench'); check(await yes() === 'Build Workbench?', 'building the Workbench asks first');
 
 // ---- craft into the free slot; a full belt says so ----
 await row('blast'); check(await yes() === 'Craft Blast Charge?', 'tapping a row asks first');
-let s = await st(); check(s.belt.join() === 'blast,,' && s.bank.coal === 186, 'the Blast Charge goes on the belt and its ore is spent');
+let s = await st(); check(s.belt.join() === 'blast,,' && s.bank.coal === 166, 'the Blast Charge goes on the belt and its ore is spent');
 await row('sledgehammer'); check(await page.textContent('#askText') === 'You need an empty belt slot for that!' && await page.evaluate(() => document.getElementById('askNo').hidden) && await yes() === 'Belt is full!', 'with no free slot, crafting says the belt is full, with one OK button');
-await row('rescue'); check(await yes() === 'Build the brewing table first', 'potions need the brewing table');
+await page.click('#craftBody .csec[data-sec="potion"]'); await page.waitForTimeout(150);
+check(await page.evaluate(() => !document.querySelector('#craftBody .ci[data-id="drill"]') && !!document.querySelector('#craftBody .ci[data-id="rescue"]')), 'opening the potions folds the equipment away');
+await row('rescue'); check(await yes() === 'Build the Brewing table first', 'potions need the brewing table');
 
 // ---- unlock belt slot 2 from the glowing slot; build the table; brew ----
 await page.click('#craftBeltSlots .tool.glow'); await page.waitForTimeout(200);
@@ -36,7 +41,7 @@ await page.evaluate(() => { const t = window.__deepcore.test; t.setRun({ stars: 
 await page.click('#craftBeltSlots .tool.glow'); await page.waitForTimeout(200);
 check(await page.evaluate(() => /27\/24|24\/24/.test(document.getElementById('beltPop').textContent) && !document.getElementById('beltUnlock').disabled), 'with 27 stars this run, Unlock is ready');
 await page.click('#beltUnlock'); check(/Unlock belt slot 2/.test(await yes()), 'Unlock asks first');
-s = await st(); check(s.wk.belt2 === 1 && (await slots('#craftBeltSlots')).join() === 'blast,empty,glow' && s.bank.coal === 186, 'belt slot 2 opens (no ore spent) and slot 3 glows next');
+s = await st(); check(s.wk.belt2 === 1 && (await slots('#craftBeltSlots')).join() === 'blast,empty,glow' && s.bank.coal === 166, 'belt slot 2 opens (no ore spent) and slot 3 glows next');
 const bank0 = (await st()).bank;
 await row('table'); await yes(); await page.waitForTimeout(200);
 s = await st(); check(s.wk.table === 1 && Object.entries(D.ws.table.cost).every(([k, v]) => s.bank[k] === bank0[k] - v), 'building the brewing table spends its cost');
@@ -50,6 +55,7 @@ await page.click('#craftBeltSlots [data-slot="1"]'); await page.waitForTimeout(1
 s = await st(); check(s.belt.join() === 'rescue,blast,', `tapping another slot swaps them (${s.belt})`);
 await page.click('#craftBeltSlots [data-slot="0"]'); await page.waitForTimeout(150); await page.click('#beltDrop'); check(/Drop the Potion of Protection/.test(await yes()), 'Drop asks first');
 s = await st(); check(s.belt.join() === ',blast,', 'dropping frees the slot');
+await page.click('#craftBody .csec[data-sec="equip"]'); await page.waitForTimeout(150);
 await row('drill'); await yes(); await page.click('#craftClose'); await page.waitForTimeout(200);
 s = await st(); check(s.belt.join() === 'drill,blast,', `the Star Drill fills the free slot (${s.belt})`);
 
@@ -80,7 +86,7 @@ check(s.hand.iron === 3, `the drilled row is mined into the haul (${JSON.stringi
 await page.evaluate(() => { const t = window.__deepcore.test; t.addSpecial('luck'); });
 const score0 = (await st()).score;
 await page.tap('#beltSlots .tool[data-m="luck"]'); await page.waitForTimeout(1500);
-s = await st(); check(s.luck === D.moves && s.luckLive && !s.belt.includes('luck') && s.score === Math.max(0, score0 + D.sc.special.luck), `drinking Luck starts ${D.moves} lucky placements and costs its points`);
+s = await st(); check(s.luck === D.moves && s.luckLive && !s.belt.includes('luck') && s.score === score0, `drinking Fortune starts ${D.moves} placements and costs no points (3.0.0)`);
 
 // ---- cave-in while holding a Potion of Protection: no automatic save ----
 await page.evaluate(() => { const t = window.__deepcore.test; t.addSpecial('rescue'); });
@@ -94,7 +100,7 @@ await tt('addSpecial', 'blast'); await page.waitForTimeout(150);
 const score1 = (await st()).score;
 await page.tap('#beltSlots .tool[data-m="rescue"]'); await page.waitForTimeout(2200);
 s = await st();
-check(s.protLive && s.prot === D.moves && !s.belt.includes('rescue') && s.score === Math.max(0, score1 + D.sc.special.rescue), 'drinking Protection covers the next placements and costs its points');
+check(s.protLive && s.prot === D.moves && !s.belt.includes('rescue') && s.score === score1, 'drinking Protection covers the next placements and costs no points (3.0.0)');
 check(await page.evaluate(() => !document.getElementById('protBadge').hidden && document.querySelectorAll('#protBadge .pips i.on').length === Math.ceil(window.DeepcoreData.POTION_MOVES / 3) && /15 placements/.test(document.getElementById('protTxt').textContent)), 'the Protection badge shows five pips and the placements left');
 await page.evaluate(() => { const t = window.__deepcore.test; t.setPieces([{ cells: [[0, 0]], h: 1, w: 1, mats: ['stone'], sid: 0 }, null, null]); t.setNext(null); });
 const before = await st();
@@ -112,7 +118,8 @@ s = await st(); check(!s.protLive && s.prot === 0, 'Protection wears off after i
 
 // ---- an old save's list of specials: what fits the belt stays (equipment first), the rest goes back to the stash ----
 await page.evaluate(() => { const t = window.__deepcore.test; t.setRun({ wk: {} }); const s = t.state(); s.specials.splice(0, s.specials.length, 'blast', 'sledgehammer', 'luck'); t.setBank({}); t.fitDock(); });
-s = await st(); check(s.belt.join() === 'blast,,' && s.bank.copper === 11 && s.bank.ruby === 21 && s.bank.bone === 4, `without belt slots the extras are refunded as ore (${s.belt}, ${JSON.stringify(s.bank)})`);
+s = await st(); { const want = {}; ['sledgehammer', 'luck'].forEach(m => Object.entries(D.rc.find(r => r.m === m).cost).forEach(([k, v]) => want[k] = (want[k] || 0) + v));
+  check(s.belt.join() === 'blast,,' && Object.entries(want).every(([k, v]) => s.bank[k] === v), `without belt slots the extras are refunded as ore, at their recipes (${s.belt}, ${JSON.stringify(s.bank)})`); }
 
 check(errors.filter(e => !/404/.test(e)).length === 0, 'no page errors ' + errors.join(' | '));
 await close();

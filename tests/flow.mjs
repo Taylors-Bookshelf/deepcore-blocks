@@ -42,20 +42,20 @@ await T(() => window.__deepcore.test.giveHand({ coal: 5, iron: 2 })); await T(()
 s = await st(); check(s.bank.coal === 8 && s.bank.iron === 2 && Object.values(s.hand).every(v => !v), `clearing the board banks the hand (${JSON.stringify(s.bank)})`);
 check(s.screen === 'map', 'clearing returns to the map');
 
-// ---- Potion of Luck: brewed in Craft on the map, carried on the belt ----
-await T(() => { const t = window.__deepcore.test; t.give({ ruby: 24, bone: 8 }); t.workshop('table'); t.openMap(); }); await page.waitForTimeout(1200);
-await page.click('#mapCraft'); await page.waitForTimeout(300);
-const names = await page.$$eval('#craftBody .ci .nm', e => e.map(x => x.textContent)); check(names.slice(-2).join() === 'Potion of Protection,Potion of Luck', 'Craft lists the potions once the brewing table is built: ' + names);
+// ---- Potion of Fortune (the Potion of Luck until 3.0.0; id luck): brewed in Craft on the map, carried on the belt ----
+await T(() => { const t = window.__deepcore.test; t.give({ ruby: 4, bone: 12, iron: 6, gold: 4 }); t.workshop('table'); t.openMap(); }); await page.waitForTimeout(1200);
+await page.click('#mapCraft'); await page.waitForTimeout(300); await page.click('#craftBody .csec[data-sec="potion"]'); await page.waitForTimeout(200);
+const names = await page.$$eval('#craftBody .ci', e => e.map(x => x.dataset.id)); check(names.slice(-4).join() === 'rescue,luck,sight,gravity', 'Craft lists the four potions in their section once the brewing table is built (3.0.0): ' + names);
 await page.click('#craftBody .ci[data-id="luck"]'); await page.waitForTimeout(150); await page.click('#askYes'); await page.waitForTimeout(150);
-s = await st(); check(s.crafted.luck === 1 && s.bank.ruby === 12 && s.bank.bone === 4, 'Potion of Luck brewed for 12 ruby + 4 bone');
-check(await T(() => document.querySelectorAll('#mapBeltSlots .tool.potion').length) === 1, 'the Potion of Luck sits on the belt, shown on the map');
+s = await st(); check(s.crafted.luck === 1 && s.bank.ruby === 2 && s.bank.bone === 6 && s.bank.iron === 3 && s.bank.gold === 2, 'Potion of Fortune brewed for 6 bone, 3 iron, 2 gold, 2 ruby');
+check(await T(() => document.querySelectorAll('#mapBeltSlots .tool.potion').length) === 1, 'the Potion of Fortune sits on the belt, shown on the map');
 await page.click('#craftClose'); await board(4);
 await page.tap('.tool[data-m="luck"]'); await page.waitForTimeout(1400);
 s = await st(); check(s.luck === 15, "drinking starts 15 lucky placements");
 check(await T(() => !document.getElementById('luckBadge').hidden && document.querySelectorAll('#luckBadge .pips i.on').length === 5), "luck badge shows 5 lit pips");
 await T(() => window.__deepcore.test.tickPotions(1)); s = await st(); check(s.luck === 14 && s.luckLive, 'each placement uses one lucky placement');
 await T(() => window.__deepcore.test.tickPotions(13)); s = await st(); check(s.luck === 1 && s.luckLive, 'one lucky placement left');
-check(await T(() => document.getElementById('luckTxt').textContent) === "Last lucky placement", "badge says it is the last lucky placement");
+check(await T(() => document.getElementById('luckTxt').textContent) === "Last fortunate placement", "badge says it is the last fortunate placement");
 await T(() => window.__deepcore.test.tickPotions(1)); s = await st(); check(!s.luckLive && await T(() => document.getElementById('luckBadge').hidden), 'luck expires with a clear indicator going away');
 
 // ---- real counts, one resource order everywhere (v2.6.1) ----

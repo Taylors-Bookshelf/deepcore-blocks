@@ -28,7 +28,7 @@ await page.waitForTimeout(400); await page.click('#fmGo'); await page.waitForTim
 check(await page.evaluate(() => document.getElementById('forgeMoment').hidden && !document.getElementById('map').hidden), 'Dig down returns to the map');
 
 // ---- craft confirm: no cost; the warning names what the next tools need, without counts ----
-await T('setBank', { ...rich, iron: 40, coal: 100 }); await T('openCraft'); await page.waitForTimeout(300);
+await T('setBank', { ...rich, iron: 40, coal: 100 }); await page.evaluate(() => window.__deepcore.test.workshop('bench')); await T('openCraft'); await page.waitForTimeout(300);   // 3.0.0: equipment needs the Workbench
 await page.click('#craftBody [data-id="drill"]'); await page.waitForTimeout(200);
 q = await ask(); check(q.open && !/Uses|coal \d|\d+ coal/.test(q.text), `crafting asks without listing the cost ("${q.text}")`);
 await page.click('#askNo'); await page.waitForTimeout(150);
@@ -38,7 +38,7 @@ q = await ask(); check(q.open && /Heads up: Copper tools need copper too/.test(q
 await page.click('#askNo'); await page.waitForTimeout(150); await page.click('#craftClose').catch(() => {}); await page.waitForTimeout(200);
 
 // ---- empty-belt nudge before a Limestone board ----
-await T('setBank', rich); await T('setRun', { wk: {} });
+await T('setBank', rich); await T('setRun', { wk: { bench: 1 } });   // 3.0.0: the nudge needs something craftable, and equipment needs the Workbench
 await T('openMap'); await page.waitForTimeout(400);
 await page.evaluate(() => { const b = [...document.querySelectorAll('.node.open')].find(n => /Board L-1/.test(n.getAttribute('aria-label'))); b.click(); }); await page.waitForTimeout(300);
 q = await ask(); check(q.open && q.title === 'Your belt is empty' && /Craft a special first/.test(q.text), 'starting a Limestone board with an empty belt and plenty to craft with asks first');

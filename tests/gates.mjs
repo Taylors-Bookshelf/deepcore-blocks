@@ -65,7 +65,7 @@ check(await T(() => !document.getElementById('credits').hidden), 'the credits ro
 await page.tap('#credSkip'); await page.waitForTimeout(800); s = await st();
 const life = await tt('life');
 check(s.screen === 'home' && s.day.done.length === 0 && s.day.tool === 0 && await tt('fragments') === 1 && life.hall.length === 1 && life.hall[0].name === 'Tester', 'the descent starts again on the grass with one core fragment and the record kept');
-check(await T(() => !document.getElementById('homeFrag').hidden), 'a small sign of the past life shows on the home screen');
+check(await T(() => document.querySelectorAll('#homeFrag .sock.on').length === 1), 'the core fragment glows in its socket on the home screen (3.0.0: five sockets)');
 await tt('fragments', 5); await tt('markDone', upto(56)); await tt('openCore'); await tt('placePortal'); await page.waitForTimeout(4800); await page.tap('#ctDone'); await page.waitForTimeout(300); await page.tap('#credSkip'); await page.waitForTimeout(500);
 check(await tt('fragments') === 5, 'core fragments stop at five');
 

@@ -43,15 +43,19 @@ console.log(`board 1: ${moves} random moves, ended: ${end}`);
 if (end === 'stuck') fail('a dealt set had no legal placement');
 
 // Craft (v2.4.0): one screen on the map; each row asks first; a full one-slot belt says so
-await T(() => { const t = window.__deepcore.test; t.give({ coal: 99, iron: 99, gold: 99, ruby: 99, copper: 99, diamond: 9, emerald: 9, bone: 99 }); t.openMap(); });
+await T(() => { const t = window.__deepcore.test; t.give({ wood: 40, coal: 99, iron: 99, gold: 99, ruby: 99, copper: 99, meteorite: 9, diamond: 9, emerald: 9, bone: 99 }); t.openMap(); });
 await page.waitForTimeout(1200);
 // a fresh profile gets the guided tour on its first map visit (v2.5.0); skipping asks first
 if (!(await page.evaluate(() => !document.getElementById('coach').hidden))) fail('a new player should get the guided tour on the map');
 await page.click('#coachSkip'); await page.waitForTimeout(150); await page.click('#askYes'); await page.waitForTimeout(200);
 if (await page.evaluate(() => !document.getElementById('coach').hidden)) fail('Skip should end the tour');
 await page.click('#mapCraft'); await page.waitForTimeout(300);
-const names = await page.$$eval('#craftBody .ci .nm', e => e.map(x => x.textContent));
-if (names.join() !== 'Star Drill,Blast Charge,Sledgehammer,Brewing table,Potion of Protection,Potion of Luck') fail('unexpected Craft rows: ' + names);
+// 3.0.0 (F-23): the Workbench and Brewing table under the tools, then the equipment section open (potions fold away)
+const names = await page.$$eval('#craftBody .ci', e => e.map(x => x.dataset.id));
+if (names.join() !== 'bench,table,drill,blast,sledgehammer,extractor') fail('unexpected Craft rows: ' + names);
+await page.click('#craftBody .ci[data-id="bench"]'); await page.waitForTimeout(150);
+if (await page.textContent('#askTitle') !== 'Build Workbench?') fail('building the Workbench should ask first');
+await page.click('#askYes'); await page.waitForTimeout(250);
 if ((await page.$$eval('.toolrow .tt', e => e.length)) !== 6) fail('Craft should show the six tools in a row');
 await page.click('#craftBody .ci[data-id="drill"]'); await page.waitForTimeout(150);
 if (await page.textContent('#askTitle') !== 'Craft Star Drill?') fail('tapping a row should ask first');
@@ -61,13 +65,13 @@ await page.click('#craftBody .ci[data-id="blast"]'); await page.waitForTimeout(1
 if (await page.textContent('#askTitle') !== 'Belt is full!') fail('with the one belt slot full, crafting should say the belt is full');
 await page.click('#askYes'); await page.click('#craftClose');
 
-// retired ores are gone, the All Clear bonus is SCORE.allClear, the day key is Pacific, analytics fire
+// retired ores are gone, the All Clear bonus is 5% of the 3-star line (3.0.0), the day key is Pacific, analytics fire
 const extra = await T(() => { const t = window.__deepcore.test; const m = window.__deepcore.MATS; t.start(0);
   const pac = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles' }).format(new Date());
-  return { retired: ['lapis', 'quartz'].filter(k => m[k]), bonus: t.allClearBonus(), target: t.def().target, day: t.state().dayState.day, pac,
+  return { retired: ['lapis', 'quartz'].filter(k => m[k]), bonus: t.allClearBonus(), ac: window.DeepcoreData.allClearBonus(t.def().starAt), target: t.def().target, day: t.state().dayState.day, pac,
     events: [...new Set(window.DCA.buffer.map(e => e.event))] }; });
 if (extra.retired.length) fail('retired blocks still present: ' + extra.retired);
-if (extra.bonus !== 250) fail(`all-clear bonus ${extra.bonus} should be 250`);
+if (extra.bonus !== extra.ac) fail(`all-clear bonus ${extra.bonus} should be 5% of the 3-star line (${extra.ac})`);
 if (extra.day !== extra.pac) fail(`day key ${extra.day} is not Pacific ${extra.pac}`);
 for (const e of ['session_start', 'board_start', 'piece_place']) if (!extra.events.includes(e)) fail('missing analytics event ' + e);
 // the debug hooks must not exist when the same page is served from a real hostname

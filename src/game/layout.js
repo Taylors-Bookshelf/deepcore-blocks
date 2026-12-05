@@ -87,9 +87,12 @@ function dropIn(i){ const sl=slots[i]; if(!sl) return; sl.classList.remove('drop
 function drawNext(){
   const box=$('nextBox'); if(!box) return; const cv=box.querySelector('canvas'), p=nextPiece;
   box.classList.toggle('none',!p); if(!p){ cv.hidden=true; return; }
-  const pitch=Math.max(5,Math.min(12,Math.floor(66/p.w),Math.floor(43/p.h))), c=pitch-1, w=p.w*pitch-1, h=p.h*pitch-1;   // v2.4.0: bigger, filling its box
+  // while a Potion of Sight lasts (3.0.0) the piece after next sits beside it, a little dimmer, one cell apart
+  const q=nextPiece2, cols=q?p.w+1+q.w:p.w, rows=q?Math.max(p.h,q.h):p.h;
+  const pitch=Math.max(4,Math.min(12,Math.floor(66/cols),Math.floor(43/rows))), c=pitch-1, w=cols*pitch-1, h=rows*pitch-1;   // v2.4.0: bigger, filling its box
   cv.hidden=false; cv.style.width=w+'px'; cv.style.height=h+'px'; cv.width=Math.round(w*dpr); cv.height=Math.round(h*dpr);
   const ctx=cv.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0); drawPiece(ctx,p,pitch,0,0,1,c);
+  if(q) drawPiece(ctx,q,pitch,(p.w+1)*pitch,0,.55,c);
 }
 function drawTray(){
   drawNext();

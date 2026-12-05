@@ -107,7 +107,7 @@ $('pOk').onclick=()=>{ $('prospector').hidden=true; };
 // from the Limestone Caves on, at most once a day. "Easily" = you could pay for one special twice over.
 function beltNudgeDue(i){ if(zoneOfIdx(i)<1||tut.active||life.beltNudgeDay===dayState.day) return false;
   if(specials.slice(0,beltCap()).some(Boolean)) return false;
-  return RECIPES.some(r=>(r.kind==='equip'||wk().table)&&Object.entries(r.cost).every(([k,v])=>(bank[k]||0)>=2*v)); }
+  return RECIPES.some(r=>wk()[r.kind==='equip'?'bench':'table']&&Object.entries(r.cost).every(([k,v])=>(bank[k]||0)>=2*v)); }
 async function beltNudge(i){ if(!beltNudgeDue(i)) return true; life.beltNudgeDay=dayState.day; saveLife(); A.track('belt_nudge',{idx:i});
   if(await ask('Your belt is empty','Craft a special first? A Star Drill or a Blast Charge can save a board.','Open Craft','Play anyway')){ A.track('belt_nudge_craft',{idx:i}); openCraft(); return false; }
   return true; }

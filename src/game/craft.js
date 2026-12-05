@@ -1,4 +1,4 @@
-// The stash, the belt and Craft (specials, belt slots, the brewing table, tools and the forging moment).
+// The stash, the belt and Craft (tools, the Workbench and Brewing table, specials, belt slots, and the forging moment).
 // ---------- stash, the belt and Craft ----------
 const mkIcon=draw=>{ const c=document.createElement('canvas'); c.width=c.height=16; const x=c.getContext('2d'); x.imageSmoothingEnabled=false; draw(x,(i,j,w,h,col)=>{ x.fillStyle=col; x.fillRect(i,j,w,h); }); return c; };
 const anvilIcon=mkIcon((x,P)=>{
@@ -6,11 +6,18 @@ const anvilIcon=mkIcon((x,P)=>{
   P(1,4,13,3,'#9aa3ad'); P(0,5,3,1,'#9aa3ad'); P(2,4,12,1,'#c9d0d8'); P(1,7,13,1,'#5f666e');
   P(6,8,4,3,'#7d858e'); P(6,8,1,3,'#9aa3ad'); P(3,11,10,3,'#7d858e'); P(3,11,10,1,'#9aa3ad'); P(3,14,10,1,'#4a5057');
   P(12,2,1,1,'#ffd23f'); P(13,1,1,1,'#ffb03a'); P(11,1,1,1,'#ffe08a'); });
-// the brewing table: a little cauldron on legs with pink brew and bubbles (drawn to match the 16px sprites; no PNG in the design package)
+// the brewing table (redrawn in 3.0.0, F-23): a wooden table with a bubbling cauldron and a flask beside it (16px, no PNG in the design package)
 const brewIcon=mkIcon((x,P)=>{
-  P(2,6,12,1,'#5f666e'); P(1,7,14,1,'#7d858e'); P(2,8,12,5,'#4a5057'); P(3,8,10,1,'#7d858e'); P(3,13,10,1,'#3a3f45'); P(3,14,2,2,'#3a3f45'); P(11,14,2,2,'#3a3f45');
-  P(3,5,10,2,'#ff6a9a'); P(4,5,8,1,'#ffb0c8'); P(5,3,2,2,'#ffd0e0'); P(9,2,2,2,'#ffd0e0'); P(7,1,1,1,'#ffffff'); P(12,3,1,1,'#ff9ab8');
-  P(4,9,1,3,'#5f666e'); P(6,13,4,1,'#ff8a3a'); P(7,14,2,1,'#ffd23f'); });
+  P(0,10,16,2,'#a46c37'); P(0,10,16,1,'#c58a4c'); P(1,12,2,4,'#5e3a1c'); P(13,12,2,4,'#5e3a1c'); P(3,12,10,1,'#774a24');
+  P(2,5,8,5,'#4a5057'); P(3,4,6,1,'#7d858e'); P(2,5,8,1,'#7d858e'); P(3,9,6,1,'#3a3f45'); P(3,5,6,1,'#ff6a9a'); P(4,5,4,1,'#ffb0c8');
+  P(4,2,2,2,'#ffd0e0'); P(7,1,1,1,'#ffffff'); P(8,3,1,1,'#ff9ab8');
+  P(12,5,2,1,'#a8743c'); P(12,6,2,1,'#cfe6ee'); P(11,7,4,3,'#cfe6ee'); P(12,8,2,2,'#7dff9a'); P(11,7,1,1,'#ffffff'); });
+// the Workbench (3.0.0, F-23): a sturdy bench with a vice, a hammer and a saw
+const benchIcon=mkIcon((x,P)=>{
+  P(0,7,16,3,'#a46c37'); P(0,7,16,1,'#d39a5a'); P(0,9,16,1,'#774a24'); P(1,10,2,6,'#5e3a1c'); P(13,10,2,6,'#5e3a1c'); P(3,12,10,1,'#774a24');
+  P(11,4,4,3,'#7d858e'); P(11,4,4,1,'#c9d0d8'); P(12,3,2,1,'#5f666e');
+  P(2,3,5,2,'#9aa3ad'); P(2,3,5,1,'#e4ecf6'); P(4,5,1,2,'#8f5c2e');
+  P(7,2,1,5,'#c9d0d8'); P(8,3,1,3,'#9aa3ad'); P(7,1,1,1,'#5e3a1c'); P(9,6,1,1,'#ffd23f'); });
 { const c=$('craftIcon'); if(c) c.getContext('2d').drawImage(anvilIcon,0,0); }
 // the cart bar's pixel art: a mine cart full of ore, and a timber-framed mine exit (dark, or lit once a star is earned)
 function pixRows(cv,rows,pal){ const x=cv.getContext('2d'); x.clearRect(0,0,cv.width,cv.height); rows.forEach((r,j)=>[...r].forEach((ch,i)=>{ if(pal[ch]){ x.fillStyle=pal[ch]; x.fillRect(i,j,1,1); } })); }
@@ -37,7 +44,7 @@ const canAfford=r=>Object.entries(r.cost).every(([k,v])=>(bank[k]||0)>=v);
 // the map's Craft button glows when something can be made now: an item with a free belt slot, the next tools, or an upgrade
 const wsNext=()=>Object.values(WORKSHOP).filter(w=>!wk()[w.id]&&(!w.needs||wk()[w.needs]));
 const canBuild=w=>w.stars?runStarGot()>=w.stars:canAfford(w);   // belt slots open with this run's stars (v2.5.0), the brewing table with ore
-const canMake=()=>RECIPES.some(r=>(r.kind==='equip'||wk().table)&&beltFree()>=0&&canAfford(r)) || wsNext().some(w=>canBuild(w)) || (tool()<TOOLS.length-1&&canAfford({cost:tcost(tool()+1)}));
+const canMake=()=>RECIPES.some(r=>wk()[r.kind==='equip'?'bench':'table']&&beltFree()>=0&&canAfford(r)) || wsNext().some(w=>canBuild(w)) || (tool()<TOOLS.length-1&&canAfford({cost:tcost(tool()+1)}));
 function updateCraftGlow(){ const b=$('mapCraft'); if(b) b.classList.toggle('afford',canMake()); }
 // v2.6.1: counts show the real number (the old 99+ cap hid every change after an hour of play); four digits fit the strip at 375pt,
 // and a stash that big would be a balance problem anyway (the simulated typical player ends a run with at most ~220 of anything)
@@ -90,7 +97,8 @@ function craftRow(icon,name,desc,cost,onTap,id,warnTool){
   const ic=document.createElement('canvas'); ic.width=ic.height=T; ic.getContext('2d').drawImage(icon,0,0);
   const mid=document.createElement('div'); mid.innerHTML=`<div class="nm"></div><div class="ds"></div>`; mid.querySelector('.nm').textContent=name; mid.querySelector('.ds').textContent=desc;
   if(cost){ const cc=costChips(cost); mid.append(cc);
-    if(warnTool){ const nx=tool()+1; if(nx<TOOLS.length){ const tc=tcost(nx); sortedEntries(cost).forEach(([k],n)=>{ if(tc[k]){ const sp=cc.children[n]; sp.classList.add('tooluse'); sp.title+=` · also needed for ${TOOLS[nx].name}`; } }); } } }
+    // 3.0.0 (F-23): a "Slows Iron tools" tag when the next tools need some of the same resources (it was an underline on each cost)
+    if(warnTool){ const nx=tool()+1; if(nx<TOOLS.length){ const tc=tcost(nx); if(Object.keys(cost).some(k=>tc[k])){ const tg=document.createElement('span'); tg.className='slow'; tg.textContent=`Slows ${TOOLS[nx].name}`; tg.title=`${TOOLS[nx].name} need some of the same resources`; mid.querySelector('.nm').append(' ',tg); } } } }
   row.append(ic,mid); if(onTap) row.onclick=onTap; else row.disabled=true; return row;
 }
 const say=(title,text)=>ask(title,text,'OK',null);
@@ -111,6 +119,7 @@ async function tryMake(verb,name,cost,doIt,needsBelt){
 function renderCraftStash(){ const box=$('craftStash'); if(!box) return; box.innerHTML=''; const have=STASH_KEYS.filter(k=>(bank[k]||0)>0);
   if(!have.length){ box.innerHTML='<span class="none">Your stash is empty: mine some ore first.</span>'; return; }
   have.forEach(k=>{ const sp=document.createElement('span'); sp.title=`${DROPS[k][0]}: ${(bank[k]||0).toLocaleString()}`; sp.dataset.k=k; sp.append(iconOf(ITEM[k]),document.createTextNode(String(bank[k]))); box.append(sp); }); }
+let craftOpen='equip';   // which section of Craft is open (3.0.0, F-23)
 function renderCraft(){
   closeBeltPop(); beltSlots($('craftBeltSlots'),'craft'); renderCraftStash();
   const body=$('craftBody'), top=body.scrollTop; body.innerHTML=''; const t=tool();
@@ -135,13 +144,17 @@ function renderCraft(){
     if(nx>0){ const p=document.createElement('div'); p.innerHTML=`<b></b> <span></span>`; p.querySelector('b').textContent=`Next: ${TOOLS[nx].name}`; p.querySelector('span').textContent=reached?`· opens ${ZONES[nx].name}`:`· needed for ${ZONES[nx].name}`; info.append(p,costChips(nc)); }
     else info.textContent='Your tools are strong enough for every layer.';
     body.append(info); }
-  h3('MINING EQUIPMENT');
-  { const nx=tool()+1; if(nx<TOOLS.length){ const tc=tcost(nx); if(RECIPES.some(r=>Object.keys(r.cost).some(k=>tc[k]))){ const n=document.createElement('p'); n.className='cnote'; n.innerHTML='<i></i>'; n.append(`Underlined costs are also needed for ${TOOLS[nx].name}: spending them now can slow your way down.`); body.append(n); } } }
-  RECIPES.filter(r=>r.kind==='equip').forEach(rc=>body.append(craftRow(SPR[rc.m]||TEX[rc.m],MATS[rc.m].name,rc.desc,rc.cost,()=>tryMake('Craft',MATS[rc.m].name,rc.cost,()=>smelt(rc),true),rc.m,true)));
-  h3('POTIONS');
-  // v2.9.4 (B-27): the brewing table's costs are underlined like the potions' when the next tools need them too
-  if(!wk().table){ const w=WORKSHOP.table; body.append(craftRow(brewIcon,w.name,w.desc,w.cost,()=>tryMake('Build',w.name,w.cost,()=>buildWorkshop('table')),'table',true)); }
-  RECIPES.filter(r=>r.kind==='potion').forEach(rc=>{ const row=craftRow(SPR[rc.m]||TEX[rc.m],MATS[rc.m].name,rc.desc,rc.cost,()=>{ if(!wk().table){ say('Build the brewing table first','Potions are brewed at the brewing table, just above.'); return; } tryMake('Brew',MATS[rc.m].name,rc.cost,()=>smelt(rc),true); },rc.m,true); if(!wk().table) row.classList.add('off'); body.append(row); });
+  // 3.0.0 (F-23): the Workbench and the Brewing table are built here, under the tools; each unlocks its section below
+  for(const [id,icon] of [['bench',benchIcon],['table',brewIcon]]) if(!wk()[id]){ const w=WORKSHOP[id]; body.append(craftRow(icon,w.name,w.desc,w.cost,()=>tryMake('Build',w.name,w.cost,()=>buildWorkshop(id)),id,true)); }
+  // mining equipment and potions fold open one at a time, so Craft never needs scrolling
+  const sec=(id,title,needs,list,verb)=>{ const open=craftOpen===id, locked=!wk()[needs], W=WORKSHOP[needs];
+    const hd=document.createElement('button'); hd.type='button'; hd.className='csec'+(open?' open':'')+(locked?' locked':''); hd.dataset.sec=id; hd.setAttribute('aria-expanded',String(open));
+    hd.innerHTML='<span></span><em></em>'; hd.querySelector('span').textContent=title; hd.querySelector('em').textContent=locked?`Needs the ${W.name}`:open?'▾':'▸';
+    hd.onclick=()=>{ craftOpen=open?null:id; renderCraft(); }; body.append(hd);
+    if(open) list.forEach(rc=>{ const row=craftRow(SPR[rc.m]||TEX[rc.m],MATS[rc.m].name,rc.desc,rc.cost,()=>{ if(locked){ say(`Build the ${W.name} first`,`${W.desc} Build it just above, under your tools.`); return; } tryMake(verb,MATS[rc.m].name,rc.cost,()=>smelt(rc),true); },rc.m,true);
+      if(locked) row.classList.add('off'); body.append(row); }); };
+  sec('equip','MINING EQUIPMENT','bench',RECIPES.filter(r=>r.kind==='equip'),'Craft');
+  sec('potion','POTIONS','table',RECIPES.filter(r=>r.kind==='potion'),'Brew');
   body.scrollTop=top;
 }
 function closeBeltPop(){ const p=$('beltPop'); if(p) p.remove(); }
@@ -174,7 +187,8 @@ function buildWorkshop(id){
   A.track('workshop_built',{id,day:dayState.days,idx:level-1}); life.seen['ws_'+id]=true;
   updateStash(Object.keys(w.cost)); renderBelt(); refreshCraft(); if(Object.keys(w.cost).length) spent(`${w.name} built`,w.cost);
   SND.build();
-  if(id==='table') toast(`Brewing table built! Brew potions here, then tap one on your belt during a board to drink it: it lasts ${POTION_MOVES} placements.`,5200);
+  if(id==='table'){ craftOpen='potion'; renderCraft(); toast(`Brewing table built! Brew potions here, then tap one on your belt during a board to drink it: it lasts ${POTION_MOVES} placements.`,5200); }
+  else if(id==='bench'){ craftOpen='equip'; renderCraft(); toast('Workbench built! Make mining equipment here, then drag it onto a board from your belt.',5200); }
   else showCombo(w.name+' unlocked!');
 }
 function refreshCraft(){ if(!$('craftPanel').hidden) renderCraft(); }
@@ -205,7 +219,7 @@ function forgeMoment(tier){
   A.track('forge_moment',{tier});
 }
 $('fmGo').onclick=()=>{ $('forgeMoment').hidden=true; showMap({}); };
-function openCraft(focus){ if(busy&&curScreen==='game') return; beltSel=-1; $('nodeCard').hidden=true; closeZonePop(); $('craftPanel').hidden=false; renderCraft(); A.track('craft_open',{curScreen});
+function openCraft(focus){ if(busy&&curScreen==='game') return; beltSel=-1; { const rc=RECIPES.find(r=>r.m===focus); if(rc) craftOpen=rc.kind; } $('nodeCard').hidden=true; closeZonePop(); $('craftPanel').hidden=false; renderCraft(); A.track('craft_open',{curScreen});
   if(focus){ const r=focus==='tool'?document.querySelector('#craftBody .tt.next'):document.querySelector(`#craftBody [data-id="${focus}"]`); if(r){ r.scrollIntoView({block:'nearest'}); r.classList.remove('flash'); void r.offsetWidth; r.classList.add('flash'); } }
   tipOnce('craft',()=>toast('Tap anything to make it. What you make goes on your belt, and your belt is all you carry into a board.',5200)); }
 $('mapCraft').onclick=()=>openCraft();

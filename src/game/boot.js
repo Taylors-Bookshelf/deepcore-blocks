@@ -1,7 +1,7 @@
 // Boot: save migration, start-up, and the localhost-only test hooks.
 // ---------- boot ----------
 // Save format changes between versions. v2: granite zone added (boards renumbered) and cinnabar became ruby.
-const SCHEMA=7;
+const SCHEMA=8;
 function migrate(){
   let v=0; try{ v=+(localStorage.getItem('deepcore-schema')||0); }catch(e){}
   if(v>=SCHEMA) return;
@@ -32,6 +32,10 @@ function migrate(){
   // fitDock); a run that had built a second equipment or potion slot gets belt slot 2. Boards in progress are endless now: their
   // old piece count and ore budget are dropped, the board carries on.
   if(v>=4&&v<7){ const d7=lsGet(K_DAY); if(d7&&d7.wk&&(d7.wk.equip2||d7.wk.potion2)){ d7.wk.belt2=1; delete d7.wk.equip2; delete d7.wk.potion2; lsSet(K_DAY,d7); } }
+  // v8 (3.0.0, F-23): mining equipment needs the Workbench. A run already past the Forest, or carrying equipment, gets one built, so nobody
+  // loses what they could already make.
+  if(v>=4&&v<8){ const d8=lsGet(K_DAY), p8=lsGet(K_PROFILE)||{}; const equip=(p8.belt||[]).some(m=>m==='drill'||m==='blast'||m==='sledgehammer');
+    if(d8&&((d8.tool||0)>=1||equip)){ d8.wk={...(d8.wk||{}),bench:1}; lsSet(K_DAY,d8); } }
   try{ localStorage.removeItem('deepcore-mode'); localStorage.setItem('deepcore-schema',String(SCHEMA)); }catch(e){}
 }
 function start(){

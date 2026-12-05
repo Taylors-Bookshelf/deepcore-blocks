@@ -51,8 +51,25 @@ export function prefill(def, rnd) {
 }
 export const bitsOf = g => { let lo = 0, hi = 0; for (let k = 0; k < 64; k++) if (g[k]) { const [a, b] = C.bitOf(k >> 3, k & 7); lo |= a; hi |= b; } return [lo >>> 0, hi >>> 0]; };
 
+// --acbot (I-57): a player who watches NEXT for All Clears. On a nearly empty board it looks up to three placements ahead, the tray plus
+// the next piece (which arrives after the first placement), for an order that empties the board, and plays its first move.
+function acMove(lo, hi, pcs, next) {
+  if (C.pc(lo) + C.pc(hi) > 22) return null;
+  const shapes = pcs.map(p => p && C.SHAPES[p.sid]), nx = next && C.SHAPES[next.sid];
+  const dfs = (lo, hi, avail, depth) => { for (let i = 0; i < avail.length; i++) { const sh = avail[i]; if (!sh) continue;
+      for (const pl of sh.pl) { if ((lo & pl.lo) || (hi & pl.hi)) continue; const nb = C.applyMove(lo, hi, pl.lo, pl.hi);
+        if (nb[0] === 0 && nb[1] === 0 && nb[2] > 0) return true;
+        if (depth > 1) { const rest = avail.slice(); rest[i] = null; if (dfs(nb[0], nb[1], rest, depth - 1)) return true; } } }
+    return false; };
+  for (let i = 0; i < shapes.length; i++) { const sh = shapes[i]; if (!sh) continue;
+    for (const pl of sh.pl) { if ((lo & pl.lo) || (hi & pl.hi)) continue; const nb = C.applyMove(lo, hi, pl.lo, pl.hi);
+      if (nb[0] === 0 && nb[1] === 0 && nb[2] > 0) return { i, pl, nb };
+      const rest = shapes.slice(); rest[i] = nx || null; if (dfs(nb[0], nb[1], rest, 2)) return { i, pl, nb }; } }
+  return null;
+}
 // choose (piece index, placement) for the bot; returns null if nothing fits
-function botMove(lo, hi, pcs, rnd) {
+function botMove(lo, hi, pcs, rnd, next) {
+  if (args.acbot) { const m = acMove(lo, hi, pcs, next); if (m) return m; }
   const opts = [];
   pcs.forEach((p, i) => { if (!p) return; const sh = C.SHAPES[p.sid]; const rest = pcs.filter((q, j) => q && j !== i).map(q => C.SHAPES[q.sid]);
     for (const pl of sh.pl) { if ((lo & pl.lo) || (hi & pl.hi)) continue; const nb = C.applyMove(lo, hi, pl.lo, pl.hi);
@@ -77,7 +94,7 @@ export function runBoard(zi, bj, seed, fails = 0, _unused = null, onMine = null)
   const def = { ...D.boardParams(zi, bj, null, cfg.diff) }, rnd = makeRun(seed);
   const mats = prefill(def, rnd); let [lo, hi] = bitsOf(mats);
   let score = 0, streak = 0, dim = false, moves = 0, bigNext = false, deals = 0, allClears = 0, multi = 0, clearMoves = 0; const dealt = {}, got = {}, left = C.rollBudget(def.budget, rnd);
-  const tilt = Math.min(.75, Math.max(0, fails - 1) * .35);
+  const tilt = def.tilt ? Math.min(.75, Math.max(0, fails - 1) * .35) : 0;   // 3.0.0: the quiet help is Casual only
   // v2.5.0: a cave-in is a failure (no stars, no haul): only leaving with a star, or the third star, clears a board
   const end = died => { const stars = died ? 0 : D.starsFromScore(score, def.starAt); return { win: stars > 0, completed: !died, stars, score, moves, deals, got: died && ROLLING ? {} : got, target: def.target, allClears, multi, clearMoves, died }; };
   if (ROLLING) {   // v2.4.0, endless boards: one piece per placement, the dealer hardens past the grace; the bots don't use the preview
@@ -87,13 +104,14 @@ export function runBoard(zi, bj, seed, fails = 0, _unused = null, onMine = null)
     let pcs = []; C.chooseTray(lo, hi, 3, dd(), { ...opt(), wild: 0 }).forEach(s => pcs.push(dress(s, pcs)));
     let next = dress(C.chooseNext(lo, hi, pcs.map(p => C.SHAPES[p.sid]), dd(), opt()), pcs); deals = 1;
     while (n < CAP) {
-      const mv = botMove(lo, hi, pcs, rnd);
+      const mv = botMove(lo, hi, pcs, rnd, next);
       if (!mv) return end(true);
       const p = pcs[mv.i]; pcs[mv.i] = null; moves++; n++; score += D.SCORE.block * p.cells.length;
       p.cells.forEach(([r, c], k) => { mats[(mv.pl.r0 + r) * 8 + mv.pl.c0 + c] = p.mats[k]; });
       const cl = clearLines(); [lo, hi] = bitsOf(mats);
       if (cl === 'break') return { ...end(true), broke: true };
-      const ac = cl > 0 && lo === 0 && hi === 0; score += D.placePoints(0, cl, streak, ac).total; if (ac) { allClears++; big = 3; }
+      const ac = cl > 0 && lo === 0 && hi === 0; score += D.placePoints(0, cl, streak, ac ? D.allClearBonus(def.starAt) : false).total; if (ac) { allClears++; big = 3; }
+      if (cfg.trace) cfg.trace.push([score, D.STAR_ORES.reduce((a, k) => a + (got[k] || 0), 0)]);   // tools/experiments/tune3.mjs: ore mined against points
       const st = D.starsFromScore(score, def.starAt);
       if (st >= 3 || (st >= LEAVE.at) || (st >= 1 && n >= def.grace + LEAVE.after)) return end(false);   // the third star ends it; the bot leaves at its star target
       pcs[mv.i] = next; deals = Math.ceil(n / 3);

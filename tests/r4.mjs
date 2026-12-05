@@ -12,13 +12,17 @@ const { check, fails } = makeChecker();
   check(P(4, 0, 0, false).total === 40 && P(5, 1, 1, false).total === 150, 'a placement scores 10 a block, a line 100');
   check(P(0, 2, 1, false).combo === 250 && P(0, 3, 1, false).combo === 600 && P(0, 4, 1, false).combo === 1200 && P(0, 5, 1, false).combo === 1200, 'Double +250, Triple +600, Quad (and more) +1200');
   check(P(0, 1, 2, false).streak === 30 && P(0, 1, 5, false).streak === 120 && P(0, 1, 20, false).streak === 300 && P(0, 0, 3, false).streak === 0, 'a streak adds +30 per clear in a row after the first, up to +300, and only on a clear');
-  check(P(0, 1, 1, true).allClear === 250 && P(0, 0, 0, true).allClear === 0, 'an All Clear adds +250 on top of its clear');
-  check(D.SCORE.special.blast === 200 && D.SCORE.special.sledgehammer === 350 && D.SCORE.special.luck === -150 && D.SCORE.special.rescue === -250, 'crafted specials: Blast +200, Sledgehammer +350, Luck Potion -150, Rescue Potion -250'); }
+  check(P(0, 1, 1, true).allClear === 250 && P(0, 0, 0, true).allClear === 0, 'an All Clear on a board without star lines adds +250 on top of its clear');
+  check(D.allClearBonus([3000, 4000, 5000]) === 250 && D.allClearBonus(D.STAR_LINES[3]) === Math.round(D.STAR_LINES[3][2] * .05 / 10) * 10 && P(0, 1, 1, 340).allClear === 340, '3.0.0 (I-57): an All Clear pays 5% of the board\'s 3-star line');
+  check(D.SCORE.special === undefined, '3.0.0 (topic 5): specials and potions carry no points'); }
 check(D.ZONES.every((z, zi) => z.core || Array.from({ length: z.boards }, (_, j) => D.boardParams(zi, j)).every(p => p.starAt.length === 3 && p.starAt[0] < p.starAt[1] && p.starAt[1] < p.starAt[2] && p.target === p.starAt[0] && p.deals >= 4)), 'every board has three rising star lines, a 1-star pass mark and at least 4 deals');
 check(D.boardParams(D.ZONES.length - 1, 0).starAt.length === 0, 'the Ancient Core has no stars');
 check(D.boardParams(0, 0).starAt[0] < D.boardParams(0, 1).starAt[0], 'board 1-1 (the tutorial) has a lower 1-star line');
 { const at = i => D.boardParams(i, 1).starAt; check([1, 2, 3, 4, 5, 6].every(i => at(i)[0] >= at(0)[0]) && D.STAR_LINES.slice(0, 7).every(l => l[2] - l[0] >= 1000), `every layer's 1-star line is above the Forest's, and three stars sit well above one (v2.5.0)`); }
-check(D.DEALS.slice(0, D.CRUST_Z + 1).every((n, i) => i === 0 || n >= D.DEALS[i - 1]), 'the dealer\'s grace (the old board length) grows layer by layer');
+check(D.ZONES.every((z, zi) => z.core || D.boardParams(zi, 2).grace === D.GRACE) && D.GRACE === 12, '3.0.0 (I-56): every layer has the same grace, 12 placements');
+check(D.STAR_LINES.slice(0, 7).every((l, i) => i === 0 || l[0] >= D.STAR_LINES[i - 1][0]) && JSON.stringify(D.boardParams(3, 2, null, 'challenging').starAt) === JSON.stringify(D.boardParams(3, 2, null, 'casual').starAt), '3.0.0 (I-56): one set of star lines for both difficulties, the 1-star lines climbing layer by layer');
+{ const c = D.boardParams(3, 2, null, 'casual'), h = D.boardParams(3, 2, null, 'challenging'); check(h.specialMul === c.specialMul * 1.3 && Math.abs(h.budget.coal / c.budget.coal - 1.2) < 1e-9 && c.tilt && !h.tilt, 'Challenging pays +20% ore and gems and 1.3x Fossils and Treasure; the quiet help is Casual only'); }
+{ const f0 = D.boardParams(3, 2, null, 'casual', 0), f5 = D.boardParams(3, 2, null, 'casual', 5), f9 = D.boardParams(3, 2, null, 'casual', 9); check(Math.abs(f5.budget.iron / f0.budget.iron - 1.15) < 1e-9 && f9.budget.iron === f5.budget.iron, '3.0.0 (F-25): each core fragment adds 3% ore and gems, up to five'); }
 { const r = D.rng(3), def = D.boardParams(2, 3), N = 4000; let iron = 0, gems = 0;
   // v2.4.0: no fixed budget; each piece carries ore at the layer's rate (D.ORE_RATE x the old budget over the old board length)
   for (let n = 0; n < N; n++) { const p = C.orePiece(C.dressPiece(C.SHAPES[20], def, { rnd: r, budgeted: true }), def, {}, r); p.mats.forEach(m => { if (m === 'iron') iron++; }); }
