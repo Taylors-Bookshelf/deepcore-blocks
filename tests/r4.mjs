@@ -70,7 +70,7 @@ check(!s.reached && !s.over && await T(() => document.getElementById('cartBar').
 // 2. one star lights the cart bar; it asks "Done here?"; the results sheet offers RETRY or CONTINUE; RETRY is a clean restart
 await tt('setScore', sa[1] - 120); await clearRow(); await page.waitForTimeout(2600);
 check(await T(() => document.getElementById('cartBar').classList.contains('on')), 'with a star the cart bar lights up');
-// v2.9.2 (B-12): the cart ignores taps while it is still rolling to the new score
+// the cart has settled on the new score (a tap while it rolls snaps it there, v2.9.4)
 await page.waitForTimeout(3000);
 await tt('cart'); await page.waitForTimeout(150);
 check(await T(() => document.getElementById('askTitle').textContent === 'Done here?'), 'tapping it asks "Done here?"');

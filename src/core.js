@@ -327,9 +327,10 @@ function evalBoard(lo,hi){
   return -countHoles(lo,hi)*14 - tight*1.4 - trans*.35 - filled*.15 + near*.8;
 }
 // every legal (piece, placement) ranked best first; moves that leave the rest of the set unplaceable sink to the bottom
-function rankMoves(lo,hi,shapes){
+// next (optional): the piece that arrives after the move; a move that leaves the rest of the tray plus it unplaceable ranks low (v2.9.4, B-21)
+function rankMoves(lo,hi,shapes,next){
   const opts=[];
-  shapes.forEach((sh,i)=>{ if(!sh) return; const rest=shapes.filter((q,j)=>q&&j!==i);
+  shapes.forEach((sh,i)=>{ if(!sh) return; const rest=shapes.filter((q,j)=>q&&j!==i).concat(next?[next]:[]);
     for(const pl of sh.pl){ if((lo&pl.lo)||(hi&pl.hi)) continue; const nb=applyMove(lo,hi,pl.lo,pl.hi); opts.push({i,pl,nb,rest,v:0}); } });
   for(const o of opts){
     o.v=evalBoard(o.nb[0],o.nb[1])+o.nb[2]*9+(o.nb[0]===0&&o.nb[1]===0?30:0);

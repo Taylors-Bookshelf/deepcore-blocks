@@ -57,7 +57,7 @@ function toast(msg,ms=2200){ let t=document.getElementById('toast'); if(!t){ t=d
   t.textContent=msg; t.hidden=false; clearTimeout(toastTimer); toastTimer=setTimeout(()=>{ t.hidden=true; },ms); }
 
 // ---- settings screen ----
-function syncSettingsUI(){ syncDiffUI(); $('reduceOn').checked=!!settings.reduce; $('largeOn').checked=!!settings.large; $('codeBox').hidden=true; resetArmed=false; $('resetBtn').textContent='Reset all progress'; }
+function syncSettingsUI(){ syncDiffUI(); $('reduceOn').checked=!!settings.reduce; $('largeOn').checked=!!settings.large; $('codeBox').hidden=true; }
 // difficulty (v2.6.0): Casual (default) or Challenging; a board in progress keeps the one it started with
 const DIFF_NOTE={casual:'The dealer is forgiving: pieces almost always fit with your tray.',challenging:'Careless placements cave in fast, and the star lines are set for it.'};
 function syncDiffUI(){ const d=settings.diff||'casual'; document.querySelectorAll('.diffRow .seg button').forEach(b=>{ const on=b.dataset.d===d; b.classList.toggle('on',on); b.setAttribute('aria-checked',on); }); $('diffNote').textContent=DIFF_NOTE[d]+(savedBoard()?' Your board in progress keeps its difficulty.':''); }
@@ -65,9 +65,9 @@ document.querySelectorAll('.diffRow .seg button').forEach(b=>b.addEventListener(
 $('reduceOn').addEventListener('change',e=>{ settings.reduce=e.target.checked; saveSettings(); applyDisplaySettings(); A.track('setting_change',{setting:'reduce_motion',value:settings.reduce}); });
 $('largeOn').addEventListener('change',e=>{ settings.large=e.target.checked; saveSettings(); applyDisplaySettings(); A.track('setting_change',{setting:'large_text',value:settings.large}); });
 $('tutorBtn').onclick=()=>replayTutorial();
-let resetArmed=false;
-$('resetBtn').onclick=()=>{
-  if(!resetArmed){ resetArmed=true; $('resetBtn').textContent='Tap again to erase everything'; setTimeout(()=>{ resetArmed=false; $('resetBtn').textContent='Reset all progress'; },4000); return; }
+// v2.9.4 (B-22): asks first, like every other step that loses progress (it used to erase on a second tap)
+$('resetBtn').onclick=async()=>{
+  if(!await ask('Erase all progress?','Your run, stash, tools, stars and records are deleted from this phone, and this cannot be undone. To keep a copy, cancel and tap Back up first.','Erase everything','Cancel')) return;
   A.track('progress_reset'); noSave=true; try{ Object.keys(localStorage).filter(k=>k.startsWith('deepcore-')&&k!=='deepcore-aid'&&k!=='deepcore-analytics').forEach(k=>localStorage.removeItem(k)); }catch(e){}
   location.reload();
 };

@@ -59,7 +59,7 @@ function buildMap(){
       ch.onclick=e=>{ e.stopPropagation(); if($('zonePop')) closeZonePop(); else openZonePop(zi,ch); }; lab.append(document.createElement('br'),ch); }
     nodes.append(lab); });
   const sb=savedBoard(); let current=-1;
-  const addNode=(i,pos)=>{ const b=document.createElement('button'); b.type='button'; b.className='node'; b.style.left=pos.x*ts+'px'; b.style.top=pos.y*ts+'px';
+  const addNode=(i,pos)=>{ const b=document.createElement('button'); b.type='button'; b.className='node'; b.dataset.i=i; b.style.left=pos.x*ts+'px'; b.style.top=pos.y*ts+'px';
     if(i===CORE_IDX){ b.classList.add('core'); if(!isDone(i)&&current<0) current=i; b.append(iconOf(ITEM.portal)); b.setAttribute('aria-label','The Ancient Core'); }
     else if(gateWaiting(i)){ b.classList.add('gate'); if(current<0) current=i; b.append(iconOf(ITEM['tool_'+TOOLS[toolNeeded(zoneOfIdx(i))].id])); b.setAttribute('aria-label',`Board ${boardLabel(i)}, needs ${TOOLS[toolNeeded(zoneOfIdx(i))].name}`); }
     else { const done=isDone(i); if(done) b.classList.add('done'); else { b.classList.add('open'); if(current<0) current=i; }
@@ -140,12 +140,18 @@ function openCard(i){
     if(MOD()){ const tw=document.createElement('span'); tw.className='tgt twist'; tw.textContent=`Today: ${MOD().name}`; tw.title=MOD().desc; g.append(tw); }
     if(!open){ go.disabled=true; go.textContent='Locked'; note.textContent=`Mine board ${boardLabel(i-1)} first.`; }
     else { go.disabled=false; go.textContent=(sb&&sb.idx===i)?'Continue':done?'Mine again':'Mine this board';
-      if(done){ const st=(dayState.stars||{})[i]||1; note.textContent=`Mined · ${(dayState.scores[i]||0).toLocaleString()} points · ${'★'.repeat(st)}${'☆'.repeat(3-st)} · replays give ore`; }
+      // v2.9.4 (B-24, B-25): the board's best points as its results card showed them (runs from before 2.9.4 have none), and only the stars it earned
+      if(done){ const st=Math.min(3,(dayState.stars||{})[i]||0), best=(dayState.boardBest||{})[i];
+        note.textContent=['Mined', best?`best ${best.toLocaleString()} points`:'', st?'★'.repeat(st)+'☆'.repeat(3-st):'', 'replays give ore'].filter(Boolean).join(' · '); }
       if(sb&&sb.idx!==i) note.textContent=`Starting this board ends your run on ${boardLabel(sb.idx)}.`; }
   }
   go.onclick=()=>{ $('nodeCard').hidden=true;
     if(gate){ openCraft('tool'); return; }
     const s2=savedBoard();
-    if(s2&&s2.idx===i){ show('game'); restoreBoard(s2); } else beltNudge(i).then(goOn=>{ if(goOn){ show('game'); clearBoardSave(); startBoard(i); } }); };
+    if(s2&&s2.idx===i){ show('game'); restoreBoard(s2); return; }
+    // v2.9.4 (B-23): starting another board gives up the one in progress and its haul, so it asks first
+    const n=s2?Object.values(s2.hand||{}).reduce((a,b)=>a+(b||0),0):0;
+    (s2?ask(`Give up board ${boardLabel(s2.idx)}?`,`You have board ${boardLabel(s2.idx)} in progress${n?`, with ${n} resource${n===1?'':'s'} mined on it`:''}. Starting this board ends it${n?' and loses that haul':''}.`,'Start this board','Cancel'):Promise.resolve(true))
+      .then(ok=>ok&&beltNudge(i)).then(goOn=>{ if(goOn){ show('game'); clearBoardSave(); startBoard(i); } }); };
   card.hidden=false;
 }

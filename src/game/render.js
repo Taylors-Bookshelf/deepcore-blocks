@@ -47,7 +47,7 @@ async function askHint(){
 function useHint(paid){
   if(busy||over||(!paid&&uiOpen())||!pieces) return;
   if(!paid){ const HINT_COST=hintCost(); if(hintsLeft()<=0||(bank.coal||0)<HINT_COST){ showCombo(hintsLeft()>0?`A hint costs ${HINT_COST} coal`:'No hints left on this board'); return; } bank.coal-=HINT_COST; hintsUsed++; updateStash(['coal']); saveProfile(); }
-  const [lo,hi]=occBits(grid), ranked=rankMoves(lo,hi,pieces.map(p=>p?SHAPES[p.sid]:null)); if(!ranked.length) return;
+  const [lo,hi]=occBits(grid), ranked=rankMoves(lo,hi,pieces.map(p=>p?SHAPES[p.sid]:null),nextPiece&&SHAPES[nextPiece.sid]); if(!ranked.length) return;
   const best=ranked[0]; clearHint();
   hintInfo={i:best.i,r0:best.pl.r0,c0:best.pl.c0}; slots[best.i].classList.add('hint'); updateHintBtn(); SND.hint();
   life.hints++; A.track('hint_used',{idx:level-1,score,moves,sid:pieces[best.i].sid,lines:best.nb[2]}); setTimeout(()=>{ if(hintInfo&&hintInfo.i===best.i) clearHint(); },4500);

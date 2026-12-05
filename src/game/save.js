@@ -36,7 +36,10 @@ function checkDay(){
   }
   { const m=modifierFor(today); if(m) life.twists[m.id]=true; }   // v2.9.0: most days have no boost
 }
-function saveBoard(){ if(!pieces) return; lsSet(K_BOARD,{seed:dayState.seed,day:dayState.day,idx:level-1,reached,reachScore,clearBonus,decided,grid,pieces,nextPiece,score,combo,streakDim,sinceClear,collected,hand,since,bigNext,moves,over,undo,dealt,dealtN,dodgeUsed,hintsUsed,diff:curDiff}); saveProfile(); }
+function saveBoard(){ if(!pieces) return;
+  const s={seed:dayState.seed,day:curDay||dayState.day,idx:level-1,reached,reachScore,clearBonus,decided,grid,pieces,nextPiece,score,combo,streakDim,sinceClear,collected,hand,since,bigNext,moves,over,undo,dealt,dealtN,dodgeUsed,hintsUsed,diff:curDiff};
+  if(midPlace&&undo) Object.assign(s,JSON.parse(JSON.stringify(undo)),{undo:null});   // never a half-played placement (B-20)
+  lsSet(K_BOARD,s); saveProfile(); }
 function clearBoardSave(){ lsDel(K_BOARD); }
 // a saved board is only trusted if it has the right shape; anything else (an old format, a damaged save) is discarded
 function validBoard(b){
@@ -46,9 +49,11 @@ function validBoard(b){
 function savedBoard(){ const b=lsGet(K_BOARD); if(b&&!validBoard(b)){ lsDel(K_BOARD); return null; } return (b && b.seed===dayState.seed && !b.over && b.moves>0) ? b : null; }
 const okMat=m=>MATS[m]?m:(m==='cinnabar'?'ruby':m==='jackhammer'?'sledgehammer':'copper');   // blocks retired since the save was written
 function restoreBoard(b){
-  curDiff=b.diff||'casual'; level=b.idx+1; ({grid,pieces,score,combo,sinceClear,collected}=b); streakDim=!!b.streakDim; updateStreak(combo,false);
+  curDiff=b.diff||'casual'; curDay=b.day||dayState.day; level=b.idx+1; ({grid,pieces,score,combo,sinceClear,collected}=b); streakDim=!!b.streakDim; updateStreak(combo,false);
   grid=grid.map(row=>row.map(m=>m&&okMat(m))); pieces=pieces.map(p=>p&&{...p,mats:p.mats.map(okMat)});
   hand=b.hand||{}; reached=!!b.reached; reachScore=b.reachScore||0; clearBonus=b.clearBonus||0; decided=b.decided!==false; clearHint(); since=b.since||{}; bigNext=+b.bigNext||0; moves=b.moves||0; over=!!b.over; undo=b.undo||null; dealt=b.dealt||{}; dealtN=b.dealtN||0; dodgeUsed=!!b.dodgeUsed; hintsUsed=+b.hintsUsed||0; caveSettled=true; nextPiece=b.nextPiece?{...b.nextPiece,mats:b.nextPiece.mats.map(okMat)}:null; if(!nextPiece&&!over&&!reached) nextPiece=dealOne();   // a pre-2.3.0 save gets its next piece now
+  // a board saved by 2.9.3 or earlier in the middle of a placement has a tray slot empty for good (B-20): the NEXT piece fills it
+  if(!over&&!reached) pieces.forEach((p,j)=>{ if(!p&&nextPiece){ pieces[j]=nextPiece; nextPiece=dealOne(); } }); midPlace=false;
   shownCol={...collected}; shown=score; busy=false;
   $('over').hidden=true; buildScoreRow(); updateHUD(); updateStash(); renderBelt(); drawTray();
   updateLuckUI(); renderBelt(); if(reached&&!decided){ busy=true; setTimeout(()=>{ if(reached&&!decided&&curScreen==='game') showResult(); },500); }

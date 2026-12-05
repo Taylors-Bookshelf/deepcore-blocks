@@ -1,6 +1,6 @@
 // v2.9.2 release tests: core fragments survive a reload (B-10), the Core counts in records (B-11), hints climb 5/10/20 coal and stop
 // at three a board (I-47), map boards carry F-1 style tags (I-48), the map says what a missed day would cost (I-49), the cart ignores
-// taps while rolling and a lower replay says the map keeps the earlier stars (B-12), the Tutorial button is on home (I-52).
+// taps while rolling (since 2.9.4 a tap snaps it to the score instead) and a lower replay says the map keeps the earlier stars (B-12), the Tutorial button is on home (I-52).
 import { phone, makeChecker, skipTour } from './helpers.mjs';
 const { check, fails } = makeChecker();
 const { page, base, errors, close } = await phone();
@@ -23,12 +23,11 @@ check(await page.evaluate(() => document.getElementById('hintBtn').disabled), 'a
 await T('start', 9); await page.waitForTimeout(2000);
 check(await page.evaluate(() => !document.getElementById('hintBtn').disabled), 'a new board starts with three hints again');
 
-// B-12: while the cart rolls to a new score it ignores taps
+// B-12, changed in 2.9.4 (B-28): a tap while the cart still rolls to a new score snaps it there and asks at once
 await T('setScore', (await T('def')).starAt[0] + 400); await page.waitForTimeout(40);
-await T('cart'); await page.waitForTimeout(100);
-check(await page.evaluate(() => document.getElementById('askScrim').hidden), 'a tap on the cart while it is still rolling does nothing');
-await page.waitForTimeout(4000); await T('cart'); await page.waitForTimeout(150);
-check(await page.evaluate(() => document.getElementById('askTitle').textContent === 'Done here?'), 'once it stops, the tap asks "Done here?"');
+await T('cart'); await page.waitForTimeout(150);
+check(await page.evaluate(() => document.getElementById('askTitle').textContent === 'Done here?' && !document.getElementById('askScrim').hidden), 'a tap on the cart while it is still rolling asks "Done here?" at once');
+check(await page.evaluate(() => /1 star/.test(document.getElementById('askText').textContent)), 'and the question names the stars the new score earned');
 await page.click('#askNo');
 // a lower replay says the map keeps the earlier stars
 await T('setRun', { stars: { 9: 3 } }); await T('setScore', (await T('def')).starAt[0] + 10); await page.waitForTimeout(4000);

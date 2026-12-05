@@ -22,7 +22,7 @@ function drawCartArt(on){ const b=$('cartBar'); if(!b) return;
   pixRows(b.querySelector('.door'),DOOR_ROWS,{t:'#5a3d20',T:'#8a6234',p:'#5a3d20',P:'#8a6234',o:on?'#ffcf5c':'#141416'}); }
 drawCartArt(false);
 $('cartBar').onclick=async()=>{ const k=starsNow(); if(k<1||busy||over||reached||curScreen!=='game'||uiOpen()) return;
-  if(shown!==score) return;   // v2.9.2 (B-12): the cart can't be tapped while it is still rolling to the new score
+  if(shown!==score){ shown=score; updateBar(); }   // v2.9.4 (B-28): a tap while the cart still rolls snaps it to the new score (2.9.2 ignored the tap), so the stars it shows match the question
   A.track('cart_tap',{idx:level-1,stars:k,score,moves});
   if(await ask('Done here?',`Leave with ${k} star${k>1?'s':''} and everything you mined on this board.`,'Yes','No')&&starsNow()>=1&&!busy&&!over&&!reached) reachTarget(); };
 function buildStash(){
@@ -139,7 +139,8 @@ function renderCraft(){
   { const nx=tool()+1; if(nx<TOOLS.length){ const tc=tcost(nx); if(RECIPES.some(r=>Object.keys(r.cost).some(k=>tc[k]))){ const n=document.createElement('p'); n.className='cnote'; n.innerHTML='<i></i>'; n.append(`Underlined costs are also needed for ${TOOLS[nx].name}: spending them now can slow your way down.`); body.append(n); } } }
   RECIPES.filter(r=>r.kind==='equip').forEach(rc=>body.append(craftRow(SPR[rc.m]||TEX[rc.m],MATS[rc.m].name,rc.desc,rc.cost,()=>tryMake('Craft',MATS[rc.m].name,rc.cost,()=>smelt(rc),true),rc.m,true)));
   h3('POTIONS');
-  if(!wk().table){ const w=WORKSHOP.table; body.append(craftRow(brewIcon,w.name,w.desc,w.cost,()=>tryMake('Build',w.name,w.cost,()=>buildWorkshop('table')),'table')); }
+  // v2.9.4 (B-27): the brewing table's costs are underlined like the potions' when the next tools need them too
+  if(!wk().table){ const w=WORKSHOP.table; body.append(craftRow(brewIcon,w.name,w.desc,w.cost,()=>tryMake('Build',w.name,w.cost,()=>buildWorkshop('table')),'table',true)); }
   RECIPES.filter(r=>r.kind==='potion').forEach(rc=>{ const row=craftRow(SPR[rc.m]||TEX[rc.m],MATS[rc.m].name,rc.desc,rc.cost,()=>{ if(!wk().table){ say('Build the brewing table first','Potions are brewed at the brewing table, just above.'); return; } tryMake('Brew',MATS[rc.m].name,rc.cost,()=>smelt(rc),true); },rc.m,true); if(!wk().table) row.classList.add('off'); body.append(row); });
   body.scrollTop=top;
 }

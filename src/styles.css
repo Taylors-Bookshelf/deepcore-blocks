@@ -1,5 +1,7 @@
 /* Deepcore Blocks: visual system from the design package (design/tokens.json, design/effects.css).
    Flat slate-grey ground, panel surfaces with a 1px inset line, amber lamp accent. Jersey 10 for numbers and titles, Chakra Petch for text. */
+/* v2.9.4 (B-19): iPhone Safari enlarges text when the phone turns sideways and can keep the page zoomed after turning back; the game sizes everything itself */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 @font-face{font-family:'Jersey 10';font-weight:400;font-style:normal;font-display:swap;src:url(../fonts/jersey-10-latin-400-normal.woff2) format('woff2')}
 @font-face{font-family:'Chakra Petch';font-weight:500;font-style:normal;font-display:swap;src:url(../fonts/chakra-petch-latin-500-normal.woff2) format('woff2')}
 @font-face{font-family:'Chakra Petch';font-weight:600;font-style:normal;font-display:swap;src:url(../fonts/chakra-petch-latin-600-normal.woff2) format('woff2')}

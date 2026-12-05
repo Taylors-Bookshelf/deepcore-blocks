@@ -33,10 +33,15 @@ function touchStreak(life,today){
 const streakNow=(life,today)=>{ const s=life.streak; return (s.last===today||s.last===prevDay(today))?s.cur:0; };
 
 // ---------- time until the daily reset (midnight Pacific) ----------
-const PT=new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',hourCycle:'h23',hour:'2-digit',minute:'2-digit',second:'2-digit'});
+const PT=new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'});
+const ptParts=t=>Object.fromEntries(PT.formatToParts(t).map(x=>[x.type,x.value]));
+// how far Pacific wall-clock time is from UTC at moment t (ms): -8 h in winter, -7 h in summer
+const ptOffset=t=>{ const p=ptParts(t); return Date.UTC(+p.year,+p.month-1,+p.day,+p.hour%24,+p.minute,+p.second)-Math.floor(t.getTime()/1000)*1000; };
+// time until the next Pacific midnight. v2.9.4 (B-32): measured to the real midnight, so the days the clocks change (23 or 25 hours) count right
 function msUntilReset(now=new Date()){
-  const p=Object.fromEntries(PT.formatToParts(now).map(x=>[x.type,x.value])); const sec=(+p.hour)*3600+(+p.minute)*60+(+p.second);
-  return (86400-sec)*1000;
+  const p=ptParts(now), mid=Date.UTC(+p.year,+p.month-1,+p.day+1);   // next midnight, as a wall-clock time
+  let t=mid-ptOffset(now); t=mid-ptOffset(new Date(t));
+  return Math.max(0,t-now.getTime());
 }
 function resetText(now){ const ms=msUntilReset(now), h=Math.floor(ms/3600000), m=Math.floor(ms%3600000/60000); return h>0?`${h}h ${m}m`:`${Math.max(1,m)}m`; }
 

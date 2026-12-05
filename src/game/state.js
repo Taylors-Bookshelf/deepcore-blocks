@@ -25,13 +25,15 @@ const PACIFIC=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles',ye
 function todayKey(){ return PACIFIC.format(new Date()); }
 const freshRun=day=>({v:2, seed:day+'#'+Math.floor(Math.random()*1e9).toString(36), started:day, day, lastClear:'', days:0, done:[], scores:{}, stars:{}, attempts:{}, fails:{}, tool:0, camp:0, notice:null, mined:{}});
 let dayState=freshRun(todayKey());
-const _bd={}; let curDiff=null;   // the difficulty of the board in play (v2.6.0)
+const _bd={}; let curDiff=null, curDay=null;   // the difficulty (v2.6.0) and the day (v2.9.4) of the board in play
 function boardDef(idx){
-  const df=(curDiff&&idx===level-1&&pieces)?curDiff:(settings.diff||'casual');   // a board keeps the difficulty it started with
-  const key=dayState.seed+':'+dayState.day+':'+idx+':'+df; if(_bd[key]) return _bd[key];
+  const inPlay=idx===level-1&&pieces;
+  const df=(curDiff&&inPlay)?curDiff:(settings.diff||'casual');   // a board keeps the difficulty it started with
+  const day=(curDay&&inPlay)?curDay:dayState.day;   // and its day, so a new day's boost cannot change its ore halfway through (B-31)
+  const key=dayState.seed+':'+day+':'+idx+':'+df; if(_bd[key]) return _bd[key];
   const zi=zoneOfIdx(idx), j=jOfIdx(idx), z=ZONES[zi];
   const nm=boardName(zi,j);
-  return _bd[key]={ idx, name:nm, ...DeepcoreData.boardParams(zi,j,modifierFor(dayState.day),df) };
+  return _bd[key]={ idx, name:nm, ...DeepcoreData.boardParams(zi,j,modifierFor(day),df) };
 }
 function levelDef(L){ return boardDef(L-1); }
 // v2.1.1: boards are numbered within their layer ("Magmastone board #3"); the grid maps (F-11) will have far too many to name

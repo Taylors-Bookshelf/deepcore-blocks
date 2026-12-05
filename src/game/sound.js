@@ -16,13 +16,13 @@ function audioCtx(){
 function unlockAudio(){
   try{ if(navigator.audioSession) navigator.audioSession.type='playback'; }catch(e){}
   const c=audioCtx(); if(!c) return;
-  if(c.state!=='running') c.resume().then(()=>{ if(settings.music) startMusic(); }).catch(()=>{}); else if(settings.music&&(!music||!music.isOn())) startMusic();
+  if(c.state!=='running') c.resume().then(()=>{ if(soundMusicWanted()) startMusic(); }).catch(()=>{}); else if(soundMusicWanted()&&(!music||!music.isOn())) startMusic();
   try{ const b=c.createBuffer(1,1,22050), src=c.createBufferSource(); src.buffer=b; src.connect(c.destination); src.start(0); }catch(e){}
 }
 ['pointerdown','touchstart','touchend','click','keydown'].forEach(ev=>document.addEventListener(ev,unlockAudio,{capture:true,passive:true}));
 // v2.6.1: coming back to the game (another app, a locked phone, Control Center) resumes the audio AND restarts the music if it should be playing;
 // before, it only resumed and waited for your next tap. A light watchdog retries while visible; a tap anywhere still unlocks it (unlockAudio).
-function wakeAudio(){ if(!ac||document.visibilityState!=='visible') return; const go=()=>{ if(settings.music&&(!music||!music.isOn())) startMusic(); };
+function wakeAudio(){ if(!ac||document.visibilityState!=='visible') return; const go=()=>{ if(soundMusicWanted()&&(!music||!music.isOn())) startMusic(); };
   if(ac.state!=='running') ac.resume().then(go).catch(()=>{}); else go(); }
 document.addEventListener('visibilitychange',()=>{ if(!ac) return; if(document.visibilityState==='visible') wakeAudio(); else if(settings.music) ac.suspend().catch(()=>{}); });
 window.addEventListener('pageshow',wakeAudio); window.addEventListener('focus',wakeAudio);
@@ -146,6 +146,6 @@ function shake(big){ if(REDUCE) return; const w=$('boardWell'); w.classList.remo
 function showBanner(ms=2200){
   const def=levelDef(level);
   $('bLvl').textContent=def.core?'':`Layer ${def.zone+1} of ${ZONES.length-1}`; $('bName').textContent=def.name;
-  $('bGoals').textContent=`${def.deals*3} placements · ${def.target.toLocaleString()} points for a star`;
+  $('bGoals').textContent=`${def.target.toLocaleString()} points for a star`;   // v2.9.4 (B-26): boards have no placement limit since 2.4.0
   $('banner').classList.add('show'); setTimeout(()=>$('banner').classList.remove('show'),ms);
 }

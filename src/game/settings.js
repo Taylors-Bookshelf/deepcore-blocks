@@ -12,6 +12,8 @@ function applyDisplaySettings(){ REDUCE=MEDIA_REDUCE||settings.reduce; document.
 const busLevel=v=>2.2*(v/70);
 let sfxBus=null, musicBus=null;
 function applyAudioSettings(){ if(sfxBus) sfxBus.gain.value=busLevel(settings.sfxVol); if(musicBus) musicBus.gain.value=busLevel(settings.musicVol); if(settings.music&&soundMusicWanted()) startMusic(); else stopMusic(); }
-let music=null; const soundMusicWanted=()=>!!settings.music;
+// v2.9.4 (B-30): the Ancient Core is quiet (musicHold); the music comes back when the run starts over (it used to stay off until a tap,
+// or creep back in during the Core when the 4-second check woke it)
+let music=null, musicHold=false; const soundMusicWanted=()=>!!settings.music&&!musicHold;
 function startMusic(){ const c=audioCtx(); if(!c||!master) return; if(c.state!=='running'){ c.resume().catch(()=>{}); } if(!music) music=Meta.createMusic(c,musicBus); music.start(); }
 function stopMusic(){ if(music) music.stop(); }

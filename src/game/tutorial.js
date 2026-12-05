@@ -7,8 +7,11 @@ function coachShow(){
   const st=coachSteps[coachI]; if(st.before) st.before();
   $('coachStep').textContent=`${st.group||'TUTORIAL'} · ${coachI+1} OF ${coachSteps.length}`; $('coachText').textContent=st.text; $('coachNext').textContent=st.next||(coachI===coachSteps.length-1?'Done':'Next');
   const place=()=>{ const el=st.sel&&document.querySelector(st.sel), hole=$('coachHole'), card=$('coachCard'); $('coach').classList.toggle('dim',!el);
+    // v2.9.4 (B-18): a spotlit part scrolled out of sight (a layer chip far up the map mid-run) is scrolled into the middle first
+    if(el){ const sc=el.closest('#mapScroll,#craftBody'); if(sc){ const r0=el.getBoundingClientRect(), s=sc.getBoundingClientRect();
+      if(r0.top<s.top+8||r0.bottom>s.bottom-8) sc.scrollTop+=(r0.top+r0.height/2)-(s.top+s.height/2); } }
     if(el){ const r=el.getBoundingClientRect(), pad=6; hole.style.left=(r.left-pad)+'px'; hole.style.top=(r.top-pad)+'px'; hole.style.width=(r.width+2*pad)+'px'; hole.style.height=(r.height+2*pad)+'px';
-      const below=r.top+r.height/2<innerHeight/2; card.style.top=below?Math.min(innerHeight-card.offsetHeight-12,r.bottom+pad+14)+'px':''; card.style.bottom=below?'':Math.min(innerHeight-card.offsetHeight-12,innerHeight-r.top+pad+14)+'px'; }
+      const below=r.top+r.height/2<innerHeight/2; card.style.top=below?Math.max(12,Math.min(innerHeight-card.offsetHeight-12,r.bottom+pad+14))+'px':''; card.style.bottom=below?'':Math.max(12,Math.min(innerHeight-card.offsetHeight-12,innerHeight-r.top+pad+14))+'px'; }   // the card (Next, Skip) always stays on screen
     else { card.style.top='50%'; card.style.bottom=''; card.style.transform='translateY(-50%)'; }
     if(el) card.style.transform=''; };
   requestAnimationFrame(()=>requestAnimationFrame(place));
@@ -16,19 +19,20 @@ function coachShow(){
 }
 function coachEnd(skipped){ $('coach').hidden=true; const fn=coachEndFn; coachSteps=null; coachEndFn=null; if(fn) fn(skipped); }
 $('coachNext').onclick=()=>{ if(!coachSteps) return; const st=coachSteps[coachI]; if(st.after) st.after(); coachI++; if(coachI>=coachSteps.length) coachEnd(false); else coachShow(); };
-$('coachSkip').onclick=async()=>{ if(!coachSteps) return; if(await ask('Skip the tutorial?','You can replay it any time from the Guide or Settings.','Skip','Keep going')){ const st=coachSteps[coachI]; if(st.after) st.after(); coachEnd(true); } };
+$('coachSkip').onclick=async()=>{ if(!coachSteps) return; if(await ask('Skip the tutorial?','You can replay it any time from the Tutorial button on Home or from the Guide.','Skip','Keep going')){ const st=coachSteps[coachI]; if(st.after) st.after(); coachEnd(true); } };
 window.addEventListener('resize',()=>{ if(coachSteps) coachShow(); });
 // v2.9.2 (B-13): after the phone turns sideways and back, iOS can leave the page scrolled and the map's layers laid out for the old size,
 // so taps land far from where the finger is. Once the turn settles: scroll the page back to the top, rebuild the map at the new size
-// and its scrolling layer (keeping the scroll position), so what you see and where you tap line up again.
-{ let rt=0; const refit=()=>{ clearTimeout(rt); rt=setTimeout(()=>{ window.scrollTo(0,0); if(curScreen!=='map'||!MAP) return;
+// and its scrolling layer (keeping the scroll position), so what you see and where you tap line up again. On a board, lay it out again.
+{ let rt=0; const refit=()=>{ clearTimeout(rt); rt=setTimeout(()=>{ window.scrollTo(0,0); if(curScreen==='game') layout();   // v2.9.4 (B-19): measure the board again once the turn has settled
+    if(curScreen!=='map'||!MAP) return;
     const sc=$('mapScroll'), f=sc.scrollHeight?sc.scrollTop/sc.scrollHeight:0; buildMap();
     sc.style.overflowY='hidden'; void sc.offsetHeight; requestAnimationFrame(()=>{ sc.style.overflowY=''; void sc.offsetHeight; sc.scrollTop=f*sc.scrollHeight; }); },250); };
   window.addEventListener('resize',refit); window.addEventListener('orientationchange',refit); }
 const tourPending=()=>!life.tutorialDone&&!(life.tips||{}).tour;
 function mapTour(){
   if(curScreen!=='map'||coachSteps) return; if(!life.tips) life.tips={}; life.tips.tour=1; life.tips.map=1; life.tips.craft=1; saveLife(); A.track('tutorial_start',{part:'map'});
-  const first=()=>document.querySelector('#mapNodes .node.open')?'#mapNodes .node.open':'#mapNodes .node';
+  const first=()=>'#mapNodes .node[data-i="0"]';   // board F-1, where the tour leads, also when it is replayed mid-run (B-18)
   coach([
     {group:'THE MINE',sel:first(),text:'Welcome to Deepcore! Each circle is a board. Clear boards to dig down through seven layers of rock to the Ancient Core.'},
     {group:'THE MINE',sel:'#runStats',text:'Up here: the stars you have earned this run, and every piece you have placed.'},
@@ -48,11 +52,11 @@ function boardTour(){
     {group:'HAULING',sel:'#stash',text:'Ore and gems you mine are your haul: the green +numbers. They pay for tools and items in Craft.'},
     {group:'HAULING',sel:'#cartBar',text:'Once you have a star the mine cart lights up: tap it to haul out and keep everything. Keep mining for more stars, but the longer a board runs, the trickier the pieces get. If the cave caves in, you lose the board and its haul.'},
     {group:'YOUR BELT',sel:'#dock',text:'Your belt: the items you crafted ride here. Drag a Star Drill to an edge of the board, a Blast Charge onto it, or a Sledgehammer to reshuffle it. Tap a potion to drink it.'},
-    {group:'HELP',sel:'#hintBtn',text:'Stuck? Hint shows a good move for 5 coal. The Guide next to it explains everything, and can replay this tutorial.'},
+    {group:'HELP',sel:'#hintBtn',text:'Stuck? Hint shows a good move for 5 coal (more for a second or third on the same board). The Guide next to it explains everything, and can replay this tutorial.'},
     {group:'YOUR TURN',sel:null,text:'That\'s it! Score your first star, then tap the mine cart to haul out.',next:'Let\'s go'},
   ],skipped=>tutorFinish(skipped));
 }
-// replay from the Guide or Settings: board 1-1 is replayed (any board in progress elsewhere is given up, after asking)
+// replay from the Tutorial button on Home or the Guide: board 1-1 is replayed (any board in progress elsewhere is given up, after asking)
 async function replayTutorial(){
   const sb=savedBoard(); if(sb&&sb.idx!==0&&!await ask('Replay the tutorial?',`It plays board 1-1, which ends your board ${boardLabel(sb.idx)} in progress.`,'Replay','Cancel')) return;
   if(sb&&sb.idx!==0) clearBoardSave(); life.tutorialDone=false; if(!life.tips) life.tips={}; life.tips.tour=0; saveLife(); A.track('tutorial_replay');
@@ -73,4 +77,4 @@ function tutorAfterPlace(n){
 }
 const tutorBlocks=(i,t)=>tut.active&&!!hintInfo&&(i!==hintInfo.i||t.r0!==hintInfo.r0||t.c0!==hintInfo.c0);
 function tutorNudge(){ showTutor('Not there: drag the glowing piece onto the glowing spot.',false); $('tutor').classList.remove('nudge'); void $('tutor').offsetWidth; $('tutor').classList.add('nudge'); SND.nudge(); }
-$('tutorNext').onclick=()=>tutorFinish(false); $('tutorSkip').onclick=async()=>{ if(await ask('Skip the tutorial?','You can replay it any time from the Guide or Settings.','Skip','Keep going')) tutorFinish(true); };
+$('tutorNext').onclick=()=>tutorFinish(false); $('tutorSkip').onclick=async()=>{ if(await ask('Skip the tutorial?','You can replay it any time from the Tutorial button on Home or from the Guide.','Skip','Keep going')) tutorFinish(true); };

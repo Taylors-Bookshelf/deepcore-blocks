@@ -7,7 +7,7 @@ function openCore(){
   $('core').hidden=false; $('coreTally').hidden=true; $('credits').hidden=true; $('coreHint').hidden=false;
   const pc=$('corePiece'); pc.hidden=false; pc.style.transform=''; pc.classList.remove('drag');
   { const x=pc.firstElementChild.getContext('2d'); x.clearRect(0,0,16,16); x.drawImage(ITEM.portal,0,0); }
-  stopMusic(); SND.core();
+  musicHold=true; stopMusic(); SND.core();
   cancelAnimationFrame(coreRaf); const tick=now=>{ drawCoreScene(now); if(!$('core').hidden) coreRaf=requestAnimationFrame(tick); }; coreRaf=requestAnimationFrame(tick);
 }
 const coreSocket=()=>{ const cv=$('coreCv'), w=cv.clientWidth, h=cv.clientHeight, u=Math.min(w/10,h/16); return {x:w/2,y:h*.47-u*1.2,u,w,h}; };
@@ -93,7 +93,7 @@ function finishRun(){
   if($('core').hidden) return; $('credits').hidden=true; $('core').hidden=true; cancelAnimationFrame(coreRaf);
   fragments=Math.min(5,fragments+1); if(fragments>=5) life.seen.legendary=true;
   dayState=freshRun(todayKey()); saveDay(); bank={}; hand={}; specials=[]; saveProfile(); clearBoardSave(); renderBelt(); updateStash(); MAP=null;
-  A.track('run_reset',{fragments}); showHome();
+  A.track('run_reset',{fragments}); showHome(); musicHold=false; applyAudioSettings();
 }
 $('ncClose').onclick=()=>{ $('nodeCard').hidden=true; };
 $('mapHome').onclick=showHome;

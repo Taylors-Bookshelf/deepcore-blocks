@@ -12,7 +12,7 @@ function startBoard(idx){
   reached=false; reachScore=0; clearBonus=0; decided=true; clearHint(); closeSheet();   // replays give ore again: the stash is kept for the whole descent
   life.zones[boardDef(idx).zone]=true;
   const att=dayState.attempts=dayState.attempts||{}; att[idx]=(att[idx]||0)+1; saveDay();
-  curDiff=settings.diff||'casual'; undo=null; hand={}; dealt={}; meterLit=0; dealtN=0; nextPiece=null; dodgeUsed=false; hintsUsed=0; caveSettled=true; level=idx+1; score=0; shown=0; collected={}; shownCol={}; since={}; bigNext=0; grid=emptyGrid(); pieces=null; combo=0; streakDim=false; sinceClear=0; updateStreak(0); over=false; moves=0; busy=false;
+  curDiff=settings.diff||'casual'; curDay=dayState.day; undo=null; hand={}; dealt={}; meterLit=0; dealtN=0; nextPiece=null; dodgeUsed=false; hintsUsed=0; caveSettled=true; level=idx+1; score=0; shown=0; collected={}; shownCol={}; since={}; bigNext=0; grid=emptyGrid(); pieces=null; combo=0; streakDim=false; sinceClear=0; updateStreak(0); over=false; moves=0; busy=false;
   prefill();
   updateStash(); $('over').hidden=true; buildScoreRow(); updateHUD(); dealSet(); drawTray(); showBanner(); saveBoard();
   if(tut.active) setTimeout(()=>{ if(tut.active&&curScreen==='game') tutorStart(); },2300);
@@ -127,11 +127,14 @@ function countPlacement(sid,cleared){
   saveDay();
 }
 let undo=null;
+// v2.9.4 (B-20): while a placement is still playing out (a clear, a Blast, an All Clear), the tray slot is empty and the points and the
+// refill are not in yet. A save in that time (the phone switching away) writes the board as it was before the placement instead.
+let midPlace=false;
 async function place(i,r0,c0){
   skipFlag=false; $('skipHint').hidden=true;
   const p=pieces[i];
   const rating=rateMove(i,r0,c0);
-  undo=JSON.parse(JSON.stringify({grid,pieces,nextPiece,score,combo,streakDim,sinceClear,collected,hand,since,bigNext,moves,dealt,dealtN}));
+  undo=JSON.parse(JSON.stringify({grid,pieces,nextPiece,score,combo,streakDim,sinceClear,collected,hand,since,bigNext,moves,dealt,dealtN})); midPlace=true;
   p.cells.forEach(([r,c],k)=>grid[r0+r][c0+c]=p.mats[k]);
   score+=SCORE.block*p.cells.length; pieces[i]=null; SND.place(); moves++;
   if(rating){ const B=boardC.getBoundingClientRect(); floatText(B.left+(c0+p.w/2)*cell,B.top+(r0+p.h/2)*cell,rating.word,rating.col); SND.praise(); }
@@ -181,7 +184,7 @@ async function place(i,r0,c0){
   } else {   // v2.8.0: a placement that clears nothing dims a streak of 2+ once (the grace); a second one in a row ends it
     sinceClear++; const had=combo; ({st:combo,dim:streakDim}=stepStreak(combo,streakDim,0));
     if(had>=2&&!combo) SND.lost(); else if(streakDim) SND.dim(); updateStreak(combo,false); }
-  busy=false; $('skipHint').hidden=true; skipFlag=false;
+  busy=false; midPlace=false; $('skipHint').hidden=true; skipFlag=false;
   // the rolling tray: the emptied slot takes the next piece and a new next piece is dealt; the third star ends the board (F-14)
   pieces[i]=nextPiece; nextPiece=dealOne(); if(pieces[i]) dropIn(i);
   if(starAt().length&&starsNow()>=3){ tickPotions(); drawTray(); updateHUD(); tutorAfterPlace(n); reachTarget(); return; }
@@ -282,7 +285,8 @@ function recordClear(stars,pts){
   if(!dayState.done.includes(idx)){ dayState.done.push(idx); life.cleared++; }
   if(dayState.lastClear!==today){ dayState.lastClear=today; dayState.days=(dayState.days||0)+1; life.days++; }
   { const prev=dayState.stars[idx]||0; if(stars>prev){ life.stars+=stars-prev; dayState.stars[idx]=stars; } }   // stars already earned stay
-  { const before=dayState.scores[idx]||0; if(pts>before){ life.points+=pts-before; dayState.scores[idx]=pts; } }
+  { const before=dayState.scores[idx]||0; if(pts>before){ life.points+=pts-before; dayState.scores[idx]=pts; } }   // the banked total (with the clear and star bonuses) counts toward the run
+  { const b=dayState.boardBest=dayState.boardBest||{}; if(score>(b[idx]||0)) b[idx]=score; }   // v2.9.4 (B-24): the board's own points, the number its results card showed, for the map card
   life.records.deepest=Math.max(life.records.deepest||0,zoneOfIdx(idx)); life.records.bestBoard=Math.max(life.records.bestBoard,pts);
   // the first board of every layer below the Forest is its camp: a missed day never sends you back past it
   const z=zoneOfIdx(idx), j=jOfIdx(idx), camps=dayState.campsMade=dayState.campsMade||[]; if(j===0&&z>0&&!ZONES[z].core&&!camps.includes(z)){ camps.push(z); campReached=z; }

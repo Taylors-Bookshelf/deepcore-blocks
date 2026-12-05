@@ -126,7 +126,9 @@ await page.tap('#restoreBtn'); await page.fill('#codeText', 'nonsense'); await p
 await page.fill('#codeText', code); await page.tap('#codeApply'); await page.waitForTimeout(200); await page.tap('#codeApply'); await page.waitForTimeout(1500);
 check(((await st()).bank.coal || 0) !== 77, 'restoring from a code brings back the backed-up progress (not the later change)');
 // reset
-await page.tap('#settingsBtn'); await page.waitForTimeout(200); await page.tap('#resetBtn'); check(await T(() => /again/.test(document.getElementById('resetBtn').textContent)), 'reset asks for a second tap'); await page.tap('#resetBtn'); await page.waitForTimeout(1500);
+await page.tap('#settingsBtn'); await page.waitForTimeout(200); await page.tap('#resetBtn'); await page.waitForTimeout(200); check(await T(() => !document.getElementById('askScrim').hidden && /Erase all/.test(document.getElementById('askTitle').textContent)), 'reset asks first in a dialog');
+await page.tap('#askNo'); await page.waitForTimeout(200); check(Object.keys((await tt('life')).mined).length > 0, 'Cancel keeps everything');
+await page.tap('#resetBtn'); await page.waitForTimeout(200); await page.tap('#askYes'); await page.waitForTimeout(1500);
 check(Object.keys((await tt('life')).mined).length === 0 && (await tt('life')).tutorialDone === false && Object.values((await st()).bank).every(v => !v), 'reset erases all progress');
 check(errors.filter(e => !/404/.test(e)).length === 0, 'no page errors ' + errors.join(' | '));
 await close();
