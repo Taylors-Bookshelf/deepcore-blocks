@@ -658,3 +658,16 @@ label.tog input:checked::after{transform:translateX(18px);background:#fff}
 #forgeMoment.open #fmSub{opacity:1;transform:none}
 #forgeMoment.open #fmGo{opacity:1;pointer-events:auto}
 @media (prefers-reduced-motion: reduce){#forgeMoment,#fmTool,#fmTitle,#fmSub,#fmGo{transition:none}}
+/* 3.0.1 (audit U-01): short phones (375x667 and the like) in portrait: the bars around the board get compact so the board, the game's
+   real input, keeps about 38pt cells instead of 27pt (tray pieces keep their size) */
+@media (orientation:portrait) and (max-height:740px){
+  #app{gap:6px}
+  #goalsBar{min-height:46px}
+  #stash{height:38px}
+  #stash canvas{width:22px;height:22px}
+  #beltBar{height:52px}
+  .belt .tool{width:42px;height:42px}
+  .belt .tool canvas.px{width:30px;height:30px}
+  #cartBar{height:28px}
+  .slot{height:86px}
+}

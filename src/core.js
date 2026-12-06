@@ -133,7 +133,7 @@ function sizeWeight(s,d){
 
 function pickIdx(ws,rnd=Math.random){ const tot=ws.reduce((a,b)=>a+b,0); if(tot<=0) return 0; let v=rnd()*tot; for(let i=0;i<ws.length;i++){ v-=ws[i]; if(v<=0) return i; } return ws.length-1; }
 // How many ways a set should be placeable (any order), by difficulty. The floor keeps late boards from hinging on one lucky placement.
-const TUNE={waysFloor:8,waysExp:.78,assistExp:1.5,mercy:1,mercyStart:.35,acPull:14,acCells:22,acTries:90};   // the dealer's fairness knobs (sim.mjs can override them)
+const TUNE={waysFloor:8,waysExp:.78,assistExp:1.5,mercy:1,mercyStart:.35,acPull:14,acCells:22,acTries:90,acLean:.75};   // the dealer's fairness knobs (sim.mjs can override them)
 const targetWays=d=>Math.max(TUNE.waysFloor,Math.pow(400,1-d*TUNE.waysExp));
 // Dealer assistance: 1 on the easiest board, fading with difficulty
 const assistOf=d=>Math.pow(1-d,TUNE.assistExp);
@@ -211,6 +211,11 @@ function chooseNext(lo,hi,held,d,opts={}){
     for(const p of s.pl){ if((lo&p.lo)||(hi&p.hi)) continue; const l=applyMove(lo,hi,p.lo,p.hi)[2]; if(l>bl) bl=l; }
     cw[i]=(bl?bl*bl*2:0)+(exact.has(i)?4:0); if(cw[i]) cw[i]*=(.5+sizeWeight(s,d))*FAMW[i]*3*(fams.has(s.fam)?.3:1); });
   const hasC=cw.some(x=>x>0);
+  // a planned All Clear (I-57): the board is tidy and the dealer still has a setup left for this board
+  if(opts.acQueue&&opts.acQueue.length){ const id=opts.acQueue.shift(); if(fits[id]) return SHAPES[id]; }   // the rest of a setup
+  if(opts.acPlan&&opts.acLeft>0&&held.length){ const set=acSetup(lo,hi,held,opts.acPlan,rnd); if(set&&fits[set[0].id]){ if(opts.onAc) opts.onAc(set.slice(1).map(s=>s.id)); return set[0]; }
+    // on a tidy board, lean toward pieces that fit inside its holes, so a planner can work toward a setup (an untidy board never gets this)
+    if(rnd()<TUNE.acLean){ const fit=acHoleFit(lo,hi); if(fit.length) return fit[Math.floor(rnd()*fit.length)]; } }
   // endless boards, late on: an awkward piece, one of the shapes with the fewest spots left on the board (it fits, but nothing more is promised)
   if(opts.wild&&rnd()<opts.wild&&!opts.big){ const room=SHAPES.map((s,i)=>fits[i]&&s.n>=3?{s,k:s.pl.filter(p=>!(lo&p.lo)&&!(hi&p.hi)).length}:null).filter(Boolean).sort((a,b)=>a.k-b.k);
     if(room.length) return room[Math.floor(rnd()*Math.min(RAMP.awk,room.length))].s; }
@@ -235,6 +240,43 @@ function chooseNext(lo,hi,held,d,opts={}){
   if(!best) SHAPES.forEach((s,i)=>{ if(fits[i]) judge(s,false); });
   if(!best){ const f=SHAPES.filter((s,i)=>fits[i]&&s.n<=3); return f.length?f[Math.floor(rnd()*f.length)]:(SHAPES.find((s,i)=>fits[i])||SHAPES[0]); }
   return best.sh;
+}
+// ---------- All Clears reward planning (3.0.1, I-57, Taylor's rule) ----------
+// An All Clear never comes by chance. Only when the player has kept every block within one or two rows (or columns) may the dealer
+// offer, as NEXT, a piece that lets some of the tray plus it fill the holes in those lines exactly (every piece inside them), emptying the
+// board in no fewer than plan[0] and at most plan[1] placements (2 early on, 3 or 4 from Slate down; data.js AC_PLAN). If the tray alone
+// can already do it, or fewer placements would, no setup is offered. The game limits how many per board.
+// the shapes that fit entirely inside the holes of a tidy board's lines (every block within one or two rows or columns)
+function acHoleFit(lo,hi){ let R=[],Cl=[]; for(let a=0;a<8;a++){ let r=0,c=0; for(let b=0;b<8;b++){ r|=getBit(lo,hi,a,b); c|=getBit(lo,hi,b,a); } if(r) R.push(a); if(c) Cl.push(a); }
+  const out=new Set(); for(const [L,rows] of [[R,true],[Cl,false]]){ if(!L.length||L.length>2) continue; let hl=0,hh=0;
+    for(const a of L) for(let b=0;b<8;b++){ const r=rows?a:b, c=rows?b:a; if(!getBit(lo,hi,r,c)){ const [x,y]=bitOf(r,c); hl|=x; hh|=y; } }
+    SHAPES.forEach(sh=>{ if(sh.pl.some(pl=>!(pl.lo&~hl)&&!(pl.hi&~hh))) out.add(sh); }); }
+  return [...out]; }
+function acSetup(lo,hi,held,plan,rnd=Math.random){
+  if(!plan||!plan[1]) return null;
+  let rs=0,cs=0,R=[],Cl=[]; for(let a=0;a<8;a++){ let r=0,c=0; for(let b=0;b<8;b++){ r|=getBit(lo,hi,a,b); c|=getBit(lo,hi,b,a); } if(r){ rs++; R.push(a); } if(c){ cs++; Cl.push(a); } }
+  if(!rs) return null;
+  const holes=(useRows)=>{ let hl=0,hh=0; for(const a of (useRows?R:Cl)) for(let b=0;b<8;b++){ const r=useRows?a:b, c=useRows?b:a; if(!getBit(lo,hi,r,c)){ const [x,y]=bitOf(r,c); hl|=x; hh|=y; } } return [hl>>>0,hh>>>0]; };
+  // the fewest pieces from pcs (each used once) that tile the cells (hl,hh) exactly, within limit; Infinity if none
+  const tile=(hl,hh,pcs,limit)=>{ if(!hl&&!hh) return 0; if(limit<=0) return Infinity;
+    let k=0; while(k<64&&!(k<32?(hl>>>k)&1:(hh>>>(k-32))&1)) k++; const [fl,fh]=k<32?[(1<<k)>>>0,0]:[0,(1<<(k-32))>>>0];
+    let best=Infinity; const seen={};
+    for(let i=0;i<pcs.length;i++){ const sh=pcs[i]; if(seen[sh.id]) continue; seen[sh.id]=1; const rest=pcs.slice(0,i).concat(pcs.slice(i+1));
+      for(const pl of sh.pl){ if(!((pl.lo&fl)||(pl.hi&fh))) continue; if((pl.lo&~hl)||(pl.hi&~hh)) continue;
+        const n=1+tile((hl&~pl.lo)>>>0,(hh&~pl.hi)>>>0,rest,Math.min(limit,best)-1); if(n<best) best=n; } }
+    return best; };
+  const sides=[]; if(rs<=2) sides.push(true); if(cs<=2) sides.push(false);
+  for(const useRows of rnd()<.5?sides:sides.reverse()){
+    const [hl,hh]=holes(useRows); if(pc(hl)+pc(hh)>20) continue;
+    if(tile(hl,hh,held,plan[1])<Infinity) continue;   // the tray alone can already do it: no help needed
+    const order=SHAPES.map(sh=>[rnd(),sh]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
+    for(const sh of order){ const n=tile(hl,hh,held.concat([sh]),plan[1]); if(n>=Math.max(2,plan[0])&&n<=plan[1]&&tile(hl,hh,held,n)===Infinity) return [sh]; }
+    // or two pieces, dealt one after the other: the second arrives after the next placement, so the player has to plan around it
+    if(plan[1]>=3) for(let t=0;t<240;t++){ const a=order[t%order.length], b=SHAPES[Math.floor(rnd()*SHAPES.length)];
+      if(a.n+b.n>pc(hl)+pc(hh)) continue; const n=tile(hl,hh,held.concat([a,b]),plan[1]);
+      if(n>=Math.max(3,plan[0])&&n<=plan[1]&&tile(hl,hh,held.concat([a]),n)===Infinity) return [a,b]; }
+  }
+  return null;
 }
 // ---------- endless boards (F-14, v2.4.0): the dealer hardens as a board goes on ----------
 // A board has no piece limit, so the dealer's difficulty climbs once the board has lasted its grace (about the old board length):
@@ -339,6 +381,6 @@ function rankMoves(lo,hi,shapes,next){
   return opts.sort((a,b)=>b.v-a.v);
 }
 const api={rollBudget,spreadOre,orePiece,evalBoard,rankMoves,TUNE,pickWeighted,pickBase,veinCells,dressPiece,N:8,NB,SHAPE_STRS,SHAPES,SHAPE_BY_KEY,CHECK3,FAMSIZE,FAMW,pc,ROWM,COLM,bitOf,getBit,applyMove,countHoles,hasLockedHole,healthy,solveCount,pocketInfo,
-  sizeWeight,pickIdx,targetWays,assistOf,BIG_SET,BIG_IDS,chooseSet,chooseNext,chooseTray,ROLL,RAMP,rampD,wildOf};
+  sizeWeight,pickIdx,targetWays,assistOf,BIG_SET,BIG_IDS,chooseSet,chooseNext,chooseTray,ROLL,RAMP,rampD,wildOf,acSetup};
 if(typeof module!=='undefined'&&module.exports) module.exports=api; else root.DeepcoreCore=api;
 })(typeof self!=='undefined'?self:globalThis);

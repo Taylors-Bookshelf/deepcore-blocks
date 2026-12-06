@@ -37,7 +37,7 @@ function checkDay(){
   { const m=modifierFor(today); if(m) life.twists[m.id]=true; }   // v2.9.0: most days have no boost
 }
 function saveBoard(){ if(!pieces) return;
-  const s={seed:dayState.seed,day:curDay||dayState.day,idx:level-1,reached,reachScore,clearBonus,decided,grid,pieces,nextPiece,nextPiece2,score,combo,streakDim,sinceClear,collected,hand,since,bigNext,moves,over,undo,dealt,dealtN,dodgeUsed,hintsUsed,diff:curDiff};
+  const s={seed:dayState.seed,day:curDay||dayState.day,idx:level-1,reached,reachScore,clearBonus,decided,grid,pieces,nextPiece,nextPiece2,score,combo,streakDim,sinceClear,collected,hand,since,bigNext,moves,over,undo,dealt,dealtN,dodgeUsed,hintsUsed,acUsed,acQueue,diff:curDiff};
   if(midPlace&&undo) Object.assign(s,JSON.parse(JSON.stringify(undo)),{undo:null});   // never a half-played placement (B-20)
   lsSet(K_BOARD,s); saveProfile(); }
 function clearBoardSave(){ lsDel(K_BOARD); }
@@ -51,7 +51,7 @@ const okMat=m=>MATS[m]?m:(m==='cinnabar'?'ruby':m==='jackhammer'?'sledgehammer':
 function restoreBoard(b){
   curDiff=b.diff||'casual'; curDay=b.day||dayState.day; level=b.idx+1; ({grid,pieces,score,combo,sinceClear,collected}=b); streakDim=!!b.streakDim; updateStreak(combo,false);
   grid=grid.map(row=>row.map(m=>m&&okMat(m))); pieces=pieces.map(p=>p&&{...p,mats:p.mats.map(okMat)});
-  hand=b.hand||{}; reached=!!b.reached; reachScore=b.reachScore||0; clearBonus=b.clearBonus||0; decided=b.decided!==false; clearHint(); since=b.since||{}; bigNext=+b.bigNext||0; moves=b.moves||0; over=!!b.over; undo=b.undo||null; dealt=b.dealt||{}; dealtN=b.dealtN||0; dodgeUsed=!!b.dodgeUsed; hintsUsed=+b.hintsUsed||0; caveSettled=true; nextPiece=b.nextPiece?{...b.nextPiece,mats:b.nextPiece.mats.map(okMat)}:null; nextPiece2=b.nextPiece2?{...b.nextPiece2,mats:b.nextPiece2.mats.map(okMat)}:null; if(!nextPiece&&!over&&!reached) nextPiece=dealOne();   // a pre-2.3.0 save gets its next piece now
+  hand=b.hand||{}; reached=!!b.reached; reachScore=b.reachScore||0; clearBonus=b.clearBonus||0; decided=b.decided!==false; clearHint(); since=b.since||{}; bigNext=+b.bigNext||0; moves=b.moves||0; over=!!b.over; undo=b.undo||null; dealt=b.dealt||{}; dealtN=b.dealtN||0; dodgeUsed=!!b.dodgeUsed; hintsUsed=+b.hintsUsed||0; acUsed=+b.acUsed||0; acQueue=Array.isArray(b.acQueue)?b.acQueue.filter(Number.isInteger):[]; caveSettled=true; nextPiece=b.nextPiece?{...b.nextPiece,mats:b.nextPiece.mats.map(okMat)}:null; nextPiece2=b.nextPiece2?{...b.nextPiece2,mats:b.nextPiece2.mats.map(okMat)}:null; if(!nextPiece&&!over&&!reached) nextPiece=dealOne();   // a pre-2.3.0 save gets its next piece now
   // a board saved by 2.9.3 or earlier in the middle of a placement has a tray slot empty for good (B-20): the NEXT piece fills it
   if(!over&&!reached) pieces.forEach((p,j)=>{ if(!p&&nextPiece){ pieces[j]=nextPiece; nextPiece=dealOne(); } }); midPlace=false;
   shownCol={...collected}; shown=score; busy=false;

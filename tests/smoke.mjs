@@ -46,7 +46,8 @@ if (end === 'stuck') fail('a dealt set had no legal placement');
 await T(() => { const t = window.__deepcore.test; t.give({ wood: 40, coal: 99, iron: 99, gold: 99, ruby: 99, copper: 99, meteorite: 9, diamond: 9, emerald: 9, bone: 99 }); t.openMap(); });
 await page.waitForTimeout(1200);
 // a fresh profile gets the guided tour on its first map visit (v2.5.0); skipping asks first
-if (!(await page.evaluate(() => !document.getElementById('coach').hidden))) fail('a new player should get the guided tour on the map');
+// waits for the tour rather than a fixed pause (a fixed 1.2 s flaked when every suite runs at once)
+if (!(await page.waitForFunction(() => !document.getElementById('coach').hidden, null, { timeout: 8000 }).then(() => true, () => false))) fail('a new player should get the guided tour on the map');
 await page.click('#coachSkip'); await page.waitForTimeout(150); await page.click('#askYes'); await page.waitForTimeout(200);
 if (await page.evaluate(() => !document.getElementById('coach').hidden)) fail('Skip should end the tour');
 await page.click('#mapCraft'); await page.waitForTimeout(300);

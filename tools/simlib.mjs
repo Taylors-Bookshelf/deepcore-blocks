@@ -64,12 +64,12 @@ function acMove(lo, hi, pcs, next) {
   for (let i = 0; i < shapes.length; i++) { const sh = shapes[i]; if (!sh) continue;
     for (const pl of sh.pl) { if ((lo & pl.lo) || (hi & pl.hi)) continue; const nb = C.applyMove(lo, hi, pl.lo, pl.hi);
       if (nb[0] === 0 && nb[1] === 0 && nb[2] > 0) return { i, pl, nb };
-      const rest = shapes.slice(); rest[i] = nx || null; if (dfs(nb[0], nb[1], rest, 2)) return { i, pl, nb }; } }
+      const rest = shapes.slice(); rest[i] = nx || null; if (dfs(nb[0], nb[1], rest, args.plan ? 3 : 2)) return { i, pl, nb }; } }
   return null;
 }
 // choose (piece index, placement) for the bot; returns null if nothing fits
 function botMove(lo, hi, pcs, rnd, next) {
-  if (args.acbot) { const m = acMove(lo, hi, pcs, next); if (m) return m; }
+  if (args.acbot || args.plan) { const m = acMove(lo, hi, pcs, next); if (m) return m; }
   const opts = [];
   pcs.forEach((p, i) => { if (!p) return; const sh = C.SHAPES[p.sid]; const rest = pcs.filter((q, j) => q && j !== i).map(q => C.SHAPES[q.sid]);
     for (const pl of sh.pl) { if ((lo & pl.lo) || (hi & pl.hi)) continue; const nb = C.applyMove(lo, hi, pl.lo, pl.hi);
@@ -77,6 +77,7 @@ function botMove(lo, hi, pcs, rnd, next) {
   if (!opts.length) return null;
   for (const o of opts) {
     o.v = evalBoard(o.nb[0], o.nb[1]) + o.nb[2] * 9 + (o.nb[0] === 0 && o.nb[1] === 0 ? 30 : 0);
+    if (args.plan) { let rs = 0, cs = 0; for (let r = 0; r < 8; r++) { let a = 0, b = 0; for (let c = 0; c < 8; c++) { a |= C.getBit(o.nb[0], o.nb[1], r, c); b |= C.getBit(o.nb[0], o.nb[1], c, r); } rs += a; cs += b; } o.v -= 12 * Math.min(rs, cs); }   // --plan: keep the blocks in as few rows or columns as it can (I-57)
     if (cfg.bot !== 'random' && o.rest.length) { const ok = C.solveCount(o.nb[0], o.nb[1], o.rest, 1, 2500, false, false).count > 0; if (!ok) o.v -= ((cfg.bot === 'casual' && rnd() < .5) || (cfg.bot === 'mid' && rnd() < .2)) ? 0 : 400; }
   }
   if (cfg.bot === 'random') return opts[Math.floor(rnd() * opts.length)];
@@ -99,7 +100,7 @@ export function runBoard(zi, bj, seed, fails = 0, _unused = null, onMine = null)
   const end = died => { const stars = died ? 0 : D.starsFromScore(score, def.starAt); return { win: stars > 0, completed: !died, stars, score, moves, deals, got: died && ROLLING ? {} : got, target: def.target, allClears, multi, clearMoves, died }; };
   if (ROLLING) {   // v2.4.0, endless boards: one piece per placement, the dealer hardens past the grace; the bots don't use the preview
     let n = 0, big = 0;
-    const dd = () => C.rampD(def.d, n, def.grace, def.ramp), opt = () => ({ rnd, luck: cfg.luck, tilt, big: big > 0, mercy: def.ramp.mercy, wild: C.wildOf(n, def.grace, def.ramp) * (1 - tilt) * (cfg.luck ? .5 : 1) });
+    let acUsed = 0; const acQueue = []; const dd = () => C.rampD(def.d, n, def.grace, def.ramp), opt = () => ({ rnd, luck: cfg.luck, tilt, big: big > 0, mercy: def.ramp.mercy, acPlan: def.acPlan, acLeft: (def.acMax || 0) - acUsed, acQueue, onAc: rest => { acUsed++; acQueue.push(...rest); }, wild: C.wildOf(n, def.grace, def.ramp) * (1 - tilt) * (cfg.luck ? .5 : 1) });
     const dress = (s, others) => C.orePiece(C.dressPiece(s, def, { rnd, dealt, budgeted: true, specialBlocked: others.some(q => q && q.mats.some(m => D.SPECIAL_MIX[m])) }), def, dealt, rnd);
     let pcs = []; C.chooseTray(lo, hi, 3, dd(), { ...opt(), wild: 0 }).forEach(s => pcs.push(dress(s, pcs)));
     let next = dress(C.chooseNext(lo, hi, pcs.map(p => C.SHAPES[p.sid]), dd(), opt()), pcs); deals = 1;

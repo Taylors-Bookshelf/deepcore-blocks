@@ -68,9 +68,11 @@ function sOsc(w,type,f0,f1,glide,len,p,cut){ const a=sfxAt(w); if(!a) return; co
     g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(p,t+.005); g.gain.exponentialRampToValueAtTime(.0001,t+len); o.connect(lp); lp.connect(g); g.connect(sfxBus); o.start(t); o.stop(t+len+.03); }catch(e){} }
 const thump=(w=0,p=.12,lo=52)=>sOsc(w,'sine',lo*2.1,lo,.3,.38,p,4000);
 const bubble=(s,w=0,p=.05,up=true,len=.16)=>{ const f=semi(s); sOsc(w,'sine',up?f*.6:f*1.35,f,len*.45,len,p,3200); };
-function body(f,w=0,dur=.22,p=.12,drop=.7){ const a=sfxAt(w); if(!a) return; const [c,t]=a;   // a low-mid thud with overtones a phone can play
+// a low-mid thud with overtones a phone can play. 3.0.1: its gain starts at 0 from creation (it was 1 until the scheduled start, so the
+// shaper's tiny resting offset leaked out as a click just before the Sledgehammer's thud)
+function body(f,w=0,dur=.22,p=.12,drop=.7){ const a=sfxAt(w); if(!a) return; const [c,t]=a;
   try{ const o=c.createOscillator(), ws=c.createWaveShaper(), g=c.createGain(), lp=bq(c,'lowpass',2400), cur=new Float32Array(256); for(let i=0;i<256;i++) cur[i]=Math.tanh(2.2*(i/128-1)); ws.curve=cur;
-    o.type='sine'; o.frequency.setValueAtTime(f,t); o.frequency.exponentialRampToValueAtTime(f*drop,t+dur); g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(p,t+.004); g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+    o.type='sine'; o.frequency.setValueAtTime(f,t); o.frequency.exponentialRampToValueAtTime(f*drop,t+dur); g.gain.value=0; g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(p,t+.004); g.gain.exponentialRampToValueAtTime(.0001,t+dur);
     o.connect(ws); ws.connect(g); g.connect(lp); lp.connect(sfxBus); o.start(t); o.stop(t+dur+.02); }catch(e){} }
 const thunk=(w=0,p=.13,f=170)=>{ body(f,w,.3,p,.55); dull(w,p*.8,750,.1); };   // iron on stone, heard from inside the rock
 function swell(ss,w=0,len=1.8,p=.035,att=.5){ const a=sfxAt(w); if(!a) return; const [c,t]=a;   // a dry warm pad

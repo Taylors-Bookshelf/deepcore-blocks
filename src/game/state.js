@@ -97,8 +97,9 @@ const mercyTilt=()=>levelDef(level).tilt?Math.min(.75,Math.max(0,((dayState.fail
 // After that the dealer hardens (C.rampD) and, more and more often, deals an awkward piece with no promise (C.wildOf), so boards end.
 // dealtN counts the pieces dealt (tray and next); each piece carries its share of the layer's ore (C.orePiece, def.orePer).
 // nextPiece2: the piece after next, shown while a Potion of Sight lasts (3.0.0, F-24)
-let dealtN=0, nextPiece=null, nextPiece2=null;
-const dealOpts=()=>{ const dd=levelDef(level), g=dd.grace; return {luck:luck>0?1:0,tilt:mercyTilt(),big:bigNext>0,mercy:dd.ramp.mercy,wild:(luck>0?.5:1)*(1-mercyTilt())*wildOf(moves,g,dd.ramp)}; };
+// acUsed: All Clear setups the dealer has offered on this board (3.0.1, I-57)
+let dealtN=0, nextPiece=null, nextPiece2=null, acUsed=0, acQueue=[];
+const dealOpts=()=>{ const dd=levelDef(level), g=dd.grace; return {luck:luck>0?1:0,tilt:mercyTilt(),big:bigNext>0,mercy:dd.ramp.mercy,acPlan:dd.acPlan,acLeft:(dd.acMax||0)-acUsed,acQueue,onAc:rest=>{ acUsed++; acQueue.push(...rest); },wild:(luck>0?.5:1)*(1-mercyTilt())*wildOf(moves,g,dd.ramp)}; };
 const dealD=()=>rampD(difficulty(),moves,levelDef(level).grace,levelDef(level).ramp);
 function dealPiece(s){ dealtN++; const p=dressPiece(s,(pieces||[]).filter(Boolean)); orePiece(p,levelDef(level),dealt); return p; }
 // extra: pieces already dealt ahead of this one (the next piece, while Sight shows a second)

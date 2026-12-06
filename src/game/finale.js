@@ -44,9 +44,10 @@ function placePortal(){
   const step=()=>{ coreFlash=Math.min(1,(performance.now()-t0)/(REDUCE?400:3600)); if(coreFlash<1) requestAnimationFrame(step); else setTimeout(showTally,REDUCE?100:500); }; requestAnimationFrame(step);
 }
 function runTally(){
-  const res=Object.entries(dayState.mined||{}).filter(([k])=>STAR_ORES.includes(k)||k==='log'), resPts=res.reduce((a,[k,v])=>a+v*(VAL[k]||0),0);
+  // 3.0.1 (audit G-09): mining gives resources, never points, so the total is the board points alone; the ore and gems mined are a count
+  const ore=Object.entries(dayState.mined||{}).filter(([k])=>STAR_ORES.includes(k)).reduce((a,[,v])=>a+v,0);
   const stars=Object.values(dayState.stars||{}).reduce((a,b)=>a+b,0), boards=runScore();
-  return {boards,resPts,stars,days:Math.max(1,dayState.days||1),total:boards+resPts};
+  return {boards,ore,resPts:ore,stars,days:Math.max(1,dayState.days||1),total:boards};
 }
 function showTally(){
   const t=runTally(); $('coreTally').hidden=false;

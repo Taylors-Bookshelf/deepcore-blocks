@@ -173,6 +173,9 @@ const DIFFS={
 // Set with tools/experiments/tune3.mjs (Dec 2026); the 1-star lines smoothed so they climb layer by layer.
 const STAR_LINES=[[2450,3100,3700],[2700,3400,4100],[3200,4050,4850],[3400,4300,5150],[3450,4350,5200],[3500,4400,5250],[3550,4450,5350],[]];
 const FIRST_BOARD_STARS=[1350,3100,3700];
+// All Clears reward planning (3.0.1, I-57): per layer [fewest placements, most placements, setups per board]. A setup is only offered on a
+// tidy board (every block within one or two rows or columns; core.js acSetup).
+const AC_PLAN=[[2,2,2],[2,2,2],[3,4,2],[3,4,2],[3,4,2],[4,4,1],[4,4,1],[0,0,0]];
 const diffOf=id=>DIFFS[id]||DIFFS.casual;
 // 3.0.0 (I-57): an All Clear pays 5% of the board's 3-star line (it was a flat 250)
 const allClearBonus=starAt=>starAt&&starAt[2]?Math.round(starAt[2]*.05/10)*10:SCORE.allClear;
@@ -218,10 +221,10 @@ function boardParams(zi,j,mod,diff,frags){
   const base=z.mixes[Math.min(z.mixes.length-1,Math.round(f*(z.mixes.length-1)))];
   const starAt=z.core?[]:(zi===0&&j===0?FIRST_BOARD_STARS:STAR_LINES[zi]).slice();
   const ease=(df.ease&&df.ease[zi])||0;   // Challenging's dealer, eased where its first-star target needs it
-  return { zone:zi, j, starAt, deals:DEALS[zi], budget, orePer, oreCap, zoneName:z.name, rock:z.rock, base, ores, oreBoost, gems, specialMul:((mod&&mod.specialMul)||1)*df.findMul, tilt:df.tilt,
+  return { zone:zi, j, starAt, deals:DEALS[zi], budget, orePer, oreCap, zoneName:z.name, rock:z.rock, base, ores, oreBoost, gems, specialMul:((mod&&mod.specialMul)||1)*df.findMul, tilt:df.tilt, acPlan:AC_PLAN[zi].slice(0,2), acMax:AC_PLAN[zi][2],
     target:starAt[0]||0, grace:GRACE, ramp:ease?{...df.ramp,wild0:Math.max(0,df.ramp.wild0-ease),graceMul:Math.min(1,df.ramp.graceMul+Math.max(0,ease))}:df.ramp, diff:df.id, core:!!z.core, d:Math.min(.97,Math.max(0,z.d[0]+(z.d[1]-z.d[0])*f-ease)), pre:Math.round(z.pre[0]+(z.pre[1]-z.pre[0])*f) };
 }
 const lineName=n=> n>=5?'Mega!' : n===4?'Quad!' : n===3?'Triple!' : n===2?'Double!' : '';
-const api={GRAVITY_CHANCE,GRACE,allClearBonus,FRAG_BONUS,FRAG_MAX,DIFFS,diffOf,POTION_MOVES,WORKSHOP,BELT_MAX,SCORE,comboBonus,streakBonus,stepStreak,placePoints,DEALS,STAR_LINES,FIRST_BOARD_STARS,starsFromScore,ORE_BUDGET,FOSSIL_BONE,TREASURE,specialHaul,MODIFIERS,modifierFor,holidayFor,toolCost,TOOLS,toolNeeded,Z_START,CORE_IDX,CRUST_Z,MAGMA_Z,zoneOfIdx,jOfIdx,idxOf,STAR_ORES,starBonus,lineName,GEM_KEYS,boardParams,BASE_MATS,rng,hashStr,ORES,VAL,SPECIAL_RATE,SPECIAL_MIX,DROPS,tierOf,ZONES,BOARD_COUNT,RECIPES,STASH_KEYS};
+const api={AC_PLAN,GRAVITY_CHANCE,GRACE,allClearBonus,FRAG_BONUS,FRAG_MAX,DIFFS,diffOf,POTION_MOVES,WORKSHOP,BELT_MAX,SCORE,comboBonus,streakBonus,stepStreak,placePoints,DEALS,STAR_LINES,FIRST_BOARD_STARS,starsFromScore,ORE_BUDGET,FOSSIL_BONE,TREASURE,specialHaul,MODIFIERS,modifierFor,holidayFor,toolCost,TOOLS,toolNeeded,Z_START,CORE_IDX,CRUST_Z,MAGMA_Z,zoneOfIdx,jOfIdx,idxOf,STAR_ORES,starBonus,lineName,GEM_KEYS,boardParams,BASE_MATS,rng,hashStr,ORES,VAL,SPECIAL_RATE,SPECIAL_MIX,DROPS,tierOf,ZONES,BOARD_COUNT,RECIPES,STASH_KEYS};
 if(typeof module!=='undefined'&&module.exports) module.exports=api; else root.DeepcoreData=api;
 })(typeof self!=='undefined'?self:globalThis);

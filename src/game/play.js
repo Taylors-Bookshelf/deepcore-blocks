@@ -12,7 +12,7 @@ function startBoard(idx){
   reached=false; reachScore=0; clearBonus=0; decided=true; clearHint(); closeSheet();   // replays give ore again: the stash is kept for the whole descent
   life.zones[boardDef(idx).zone]=true;
   const att=dayState.attempts=dayState.attempts||{}; att[idx]=(att[idx]||0)+1; saveDay();
-  curDiff=settings.diff||'casual'; curDay=dayState.day; undo=null; hand={}; dealt={}; meterLit=0; dealtN=0; nextPiece=null; nextPiece2=null; dodgeUsed=false; hintsUsed=0; caveSettled=true; level=idx+1; score=0; shown=0; collected={}; shownCol={}; since={}; bigNext=0; grid=emptyGrid(); pieces=null; combo=0; streakDim=false; sinceClear=0; updateStreak(0); over=false; moves=0; busy=false;
+  curDiff=settings.diff||'casual'; curDay=dayState.day; undo=null; hand={}; dealt={}; meterLit=0; dealtN=0; nextPiece=null; nextPiece2=null; acUsed=0; acQueue=[]; dodgeUsed=false; hintsUsed=0; caveSettled=true; level=idx+1; score=0; shown=0; collected={}; shownCol={}; since={}; bigNext=0; grid=emptyGrid(); pieces=null; combo=0; streakDim=false; sinceClear=0; updateStreak(0); over=false; moves=0; busy=false;
   prefill();
   updateStash(); $('over').hidden=true; buildScoreRow(); updateHUD(); dealSet(); drawTray(); showBanner(); saveBoard();
   if(tut.active) setTimeout(()=>{ if(tut.active&&curScreen==='game') tutorStart(); },2300);
